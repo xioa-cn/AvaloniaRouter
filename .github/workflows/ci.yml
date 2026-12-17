@@ -1,0 +1,30 @@
+name: AvaloniaRouter
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+      - run: dotnet build AvaloniaRouter.slnx -c Release
+      - run: dotnet test AvaloniaRouter.Tests -c Release --no-build
+      - run: dotnet run --project eng/ApiBaseline -c Release
+      - run: dotnet pack AvaloniaRouter.slnx -c Release --no-build -o artifacts/packages
+      - run: dotnet publish AvaloniaRouter.Demo -c Release -f net10.0 -r win-x64 -p:NativeDemo=true
+      - shell: pwsh
+        run: |
+          $app = Resolve-Path AvaloniaRouter.Demo/bin/Release/net10.0/win-x64/publish/AvaloniaRouter.Demo.exe
+          $process = Start-Process $app.Path -ArgumentList --smoke-test -WindowStyle Hidden -Wait -PassThru
+          exit $process.ExitCode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/packages/*.nupkg

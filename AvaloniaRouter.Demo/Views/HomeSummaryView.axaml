@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             xmlns:r="using:AvaloniaRouter"
+             x:Class="AvaloniaRouter.Demo.Views.HomeSummaryView"
+             x:DataType="vm:HomeSummaryViewModel">
+    <Border Margin="0,8,0,0" Padding="0,10,0,0" BorderBrush="#E8EAF2" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <r:RouterLink Classes="soft" To="/guide/outlets" Content="命名出口  ↗"/>
+            <TextBlock Grid.Column="1" Text="{Binding Summary}" VerticalAlignment="Center" Foreground="#64728A"
+                       FontSize="13" TextTrimming="CharacterEllipsis"/>
+            <Button Grid.Column="2" Classes="plain" Command="{Binding Search.NavigateCommand}" Content="查看多值查询  →"/>
+        </Grid>
+    </Border>
+</UserControl>

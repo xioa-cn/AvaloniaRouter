@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             x:Class="AvaloniaRouter.Demo.Views.SearchView"
+             x:DataType="vm:SearchViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="12">
+            <TextBlock FontWeight="SemiBold" Foreground="#08786B"
+                       Text="{Binding Keyword, StringFormat='当前关键词 · {0}'}" TextWrapping="Wrap"/>
+            <TextBox Text="{Binding Input, Mode=TwoWay}" PlaceholderText="输入新的关键词"/>
+            <TextBlock Text="{Binding TagSummary, StringFormat='查询标签 · {0}'}" Foreground="#496580" TextWrapping="Wrap"/>
+            <WrapPanel>
+                <Button Command="{Binding PushCommand}" Margin="0,0,8,8" Background="#126F66"
+                        Foreground="White" Content="追加记录  Push"/>
+                <Button Command="{Binding ReplaceCommand}" Margin="0,0,8,8" Content="替换记录  Replace"/>
+                <Button Command="{Binding GoBackTwiceCommand}" Margin="0,0,0,8" Content="后退两步  Go(-2)"/>
+            </WrapPanel>
+            <Separator/>
+            <TextBlock FontWeight="SemiBold" Text="试试历史回退"/>
+            <TextBlock TextWrapping="Wrap"
+                       Text="把 vue 改成 router，点击追加记录。再改成 avalonia，点击替换记录。此时点击窗口上方的后退，关键词会回到 vue。"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,184 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+        xmlns:m="using:AvaloniaRouter.Demo.Models"
+        xmlns:r="using:AvaloniaRouter"
+        x:Class="AvaloniaRouter.Demo.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico" Background="White" Foreground="#1C2642"
+        Title="AvaloniaRouter · 开发文档" Width="1152" Height="796" MinWidth="838" MinHeight="560">
+    <Window.Styles>
+        <StyleInclude Source="DocumentScrollBars.axaml"/>
+        <Style Selector="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+        <Style Selector="Button.nav">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Foreground" Value="#47536B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#ECF0F7"/>
+        </Style>
+        <Style Selector="Button.nav:active">
+            <Setter Property="Background" Value="#E8E8FF"/>
+            <Setter Property="Foreground" Value="#4D43CE"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.tab:active">
+            <Setter Property="Background" Value="#E8E8FF"/>
+            <Setter Property="Foreground" Value="#4338CA"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#5247D9"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="17,10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#4338BB"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.soft">
+            <Setter Property="Foreground" Value="#4840C5"/>
+            <Setter Property="Background" Value="#F1F0FE"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,9"/>
+        </Style>
+        <Style Selector="Button.plain">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="9,6"/>
+            <Setter Property="Foreground" Value="#465573"/>
+        </Style>
+        <Style Selector="Button.plain:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Opacity" Value="0.32"/>
+        </Style>
+        <Style Selector="TextBlock.smallTitle">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#737D96"/>
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#1C2642"/>
+        </Style>
+    </Window.Styles>
+    <Grid ColumnDefinitions="238,*">
+        <Border Background="#F7F8FC" BorderBrush="#E5E8F1" BorderThickness="0,0,1,0">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="22,22,8,20">
+                    <Border Width="32" Height="32" Background="#5247D9" CornerRadius="9">
+                        <Canvas Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Stroke="White" StrokeThickness="2" Data="M5,6 L5,17 M5,14 C5,9 17,14 17,7 L17,5"/>
+                            <Ellipse Width="6" Height="6" Canvas.Left="2" Canvas.Top="2" Fill="#B9B9FF"/>
+                            <Ellipse Width="6" Height="6" Canvas.Left="2" Canvas.Top="14" Fill="White"/>
+                            <Ellipse Width="6" Height="6" Canvas.Left="14" Canvas.Top="2" Fill="#7BF0D4"/>
+                        </Canvas>
+                    </Border>
+                    <TextBlock Text="AvaloniaRouter" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBox x:Name="GuideSearch" Grid.Row="1" Margin="16,0,16,12"
+                         Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="搜索文档"
+                         KeyDown="SearchKeyDown" Background="White" BorderBrush="#DCE1EE" CornerRadius="7"
+                         VerticalContentAlignment="Center" FontSize="13" MinHeight="36">
+                    <TextBox.InnerLeftContent>
+                        <Path Stroke="#737D96" StrokeThickness="1.6" Margin="10,0,0,0" VerticalAlignment="Center"
+                              Data="M7,1 A6,6 0 1 1 6.99,1 M11.4,11.4 L16,16"/>
+                    </TextBox.InnerLeftContent>
+                    <TextBox.InnerRightContent>
+                        <TextBlock Text="Ctrl+K" FontSize="11" Foreground="#828CA1" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                    </TextBox.InnerRightContent>
+                </TextBox>
+                <ScrollViewer x:Name="Contents" Classes="docs" Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="14,0,1,20">
+                        <TextBlock IsVisible="{Binding NoMatches}" Margin="10,24" Foreground="#67748F"
+                                   TextWrapping="Wrap" Text="没有匹配的章节。按 Esc 清除搜索。"/>
+                        <ItemsControl ItemsSource="{Binding Sections}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:TopicGroup">
+                                    <StackPanel>
+                                        <TextBlock Classes="smallTitle" Text="{Binding Name}" Margin="14,18,0,7"/>
+                                        <ItemsControl ItemsSource="{Binding Items}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="m:Topic">
+                                                    <r:RouterLink Classes="nav" Margin="0,1" Content="{Binding Title}" To="{Binding Path}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+                <Border Grid.Row="3" BorderBrush="#E5E8F1" BorderThickness="0,1,0,0" Padding="16,10">
+                    <r:RouterLink Classes="soft" To="/guide/api" HorizontalAlignment="Stretch"
+                                  HorizontalContentAlignment="Stretch">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <TextBlock FontFamily="Consolas" FontSize="15" Text="&lt;/&gt;" Margin="0,0,10,0"/>
+                            <TextBlock Grid.Column="1" Text="API 速查"/>
+                            <TextBlock Grid.Column="2" Text="→"/>
+                        </Grid>
+                    </r:RouterLink>
+                </Border>
+            </Grid>
+        </Border>
+        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+            <Border BorderBrush="#E8EAF2" BorderThickness="0,0,0,1" Padding="22,13,28,13">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+                    <Button Classes="plain" Command="{Binding Router.BackCommand}" ToolTip.Tip="后退" AutomationProperties.Name="后退">
+                        <Path Stroke="#52607A" StrokeThickness="1.7" Data="M8,1 L2,7 L8,13"/>
+                    </Button>
+                    <Button Grid.Column="1" Classes="plain" Command="{Binding Router.ForwardCommand}" ToolTip.Tip="前进" AutomationProperties.Name="前进">
+                        <Path Stroke="#52607A" StrokeThickness="1.7" Data="M1,1 L7,7 L1,13"/>
+                    </Button>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="12,0">
+                        <Border Width="1" Height="16" Background="#DFE4F0"/>
+                        <TextBlock Text="{Binding ActiveTopic.Section}" Foreground="#717C94" FontSize="13"/>
+                        <TextBlock Text="/" Foreground="#A2AAC1"/>
+                        <TextBlock Text="{Binding Router.CurrentRoute.Meta.Title}" FontSize="13" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <Border Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="10,5"
+                            CornerRadius="5" Background="#F4F6FA" ToolTip.Tip="{Binding Router.CurrentRoute.FullPath}">
+                        <TextBlock FontFamily="Consolas" FontSize="13" Foreground="#586783" TextTrimming="CharacterEllipsis"
+                                   Text="{Binding Router.CurrentRoute.FullPath}"/>
+                    </Border>
+                    <r:RouterLink Grid.Column="4" Classes="plain" Margin="6,0,0,0" To="/workspace" Content="交互示例  ↗" IsVisible="{Binding !IsExample}"/>
+                    <r:RouterLink Grid.Column="4" Classes="soft" Margin="6,0,0,0" To="{Binding ActiveTopic.Example}" Content="阅读文档" IsVisible="{Binding IsExample}"/>
+                </Grid>
+            </Border>
+            <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Margin="34,22,34,18" MaxWidth="920">
+                <Grid IsVisible="{Binding IsExample}" ColumnDefinitions="*,Auto" Margin="0,4,0,20">
+                    <TextBlock FontSize="26" FontWeight="Bold" Text="{Binding Router.CurrentRoute.Meta.Title}"/>
+                    <CheckBox Grid.Column="1" IsChecked="{Binding AllowAdmin}" Content="开启管理权限"/>
+                </Grid>
+                <r:RouterView Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <r:RouterView.PageTransition>
+                        <CrossFade Duration="0:0:0.15"/>
+                    </r:RouterView.PageTransition>
+                </r:RouterView>
+                <r:RouterView Grid.Row="2" Outlet="summary" HorizontalContentAlignment="Stretch">
+                    <r:RouterView.ContentTemplate>
+                        <DataTemplate x:DataType="r:RouteViewContext">
+                            <ContentControl HorizontalContentAlignment="Stretch" Content="{Binding Component}"/>
+                        </DataTemplate>
+                    </r:RouterView.ContentTemplate>
+                </r:RouterView>
+            </Grid>
+            <Border Grid.Row="2" IsVisible="{Binding ShowStatus}" Padding="28,12" Background="#F7F8FC">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock Foreground="#496580" Text="{Binding Message}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Message}"/>
+                    <TextBlock Grid.Column="1" FontSize="12" Foreground="#5349C7" Text="{Binding GuardTrace}"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

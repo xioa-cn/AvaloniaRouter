@@ -1,0 +1,30 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0-preview</Version>
+    <Authors>Xioa_nu</Authors>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RouterFrameworks>net10.0;net11.0;net9.0;net8.0</RouterFrameworks>
+    <AvaloniaVersion>12.1.6</AvaloniaVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'AvaloniaRouter' Or '$(MSBuildProjectName)' == 'AvaloniaRouter.DependencyInjection'">
+    <TargetFrameworks>$(RouterFrameworks)</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- .NET 8 的 DI 8.0.1 本身依赖 Abstractions 8.0.2，其他框架使用相同补丁版本。 -->
+  <PropertyGroup>
+    <DiVersion Condition="'$(TargetFramework)' == 'net8.0'">8.0.1</DiVersion>
+    <DiVersion Condition="'$(TargetFramework)' == 'net9.0'">9.0.3</DiVersion>
+    <DiVersion Condition="'$(TargetFramework)' == 'net10.0'">10.0.15</DiVersion>
+    <DiVersion Condition="'$(TargetFramework)' == 'net11.0'">11.0.1</DiVersion>
+    <DiAbstractionsVersion>$(DiVersion)</DiAbstractionsVersion>
+    <DiAbstractionsVersion Condition="'$(TargetFramework)' == 'net8.0'">8.0.2</DiAbstractionsVersion>
+  </PropertyGroup>
+</Project>

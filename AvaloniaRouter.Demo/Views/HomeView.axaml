@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             xmlns:r="using:AvaloniaRouter"
+             xmlns:local="using:AvaloniaRouter.Demo.Views"
+             x:Class="AvaloniaRouter.Demo.Views.HomeView" x:DataType="vm:HomeViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.topic">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="16,15"/>
+            <Setter Property="BorderBrush" Value="#DFE4F0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="9"/>
+        </Style>
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#63708A"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="21"/>
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer Classes="docs" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="2,4,14,4">
+            <Border CornerRadius="14" Padding="26,20" BorderBrush="#E4E5FC" BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,90%">
+                        <GradientStop Color="#F5F6FF" Offset="0"/>
+                        <GradientStop Color="#ECEBFF" Offset="0.72"/>
+                        <GradientStop Color="#E3F5FA" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid ColumnDefinitions="3*,2*" ColumnSpacing="12">
+                    <StackPanel Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="Avalonia 12    /    .NET 8 – 11    /    Native AOT" FontSize="12"
+                                   FontWeight="SemiBold" Foreground="#5449C9"/>
+                        <TextBlock FontSize="34" FontWeight="Bold" Text="AvaloniaRouter"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="#414E70" FontSize="15" LineHeight="24"
+                                   Text="从第一个路由窗口到三级页面切换，结合交互示例读懂匹配、守卫、参数绑定与缓存。"/>
+                        <WrapPanel Margin="0,6,0,0">
+                            <r:RouterLink Classes="primary" To="/guide/start" Content="快速开始  →" Margin="0,0,10,4"/>
+                            <r:RouterLink Classes="soft" To="/guide/architecture" Content="源码解析" Margin="0,0,10,4"/>
+                            <r:RouterLink Background="White" Foreground="#443DAD" BorderBrush="#DCDDF6"
+                                          Padding="16,9" To="/guide/api" Content="API 索引" Margin="0,0,0,4"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <!-- 以首页、参数页和子路由构成可缩放的路径图。 -->
+                    <Viewbox Grid.Column="1" Stretch="Uniform" MaxWidth="312" IsHitTestVisible="False">
+                        <Canvas Width="280" Height="168">
+                            <Path Stroke="#C6CCF8" StrokeThickness="1.5" StrokeDashArray="2,3"
+                                  Data="M0,85 H280 M102,0 V168 M218,0 V168 M165,0 V168 M42,0 V168 M0,29 H280 M0,141 H280"/>
+                            <Path Stroke="#8275F1" StrokeThickness="3" Data="M45,85 H90 Q111,85 111,64 V50 Q111,29 132,29 H171"/>
+                            <Path Stroke="#8275F1" StrokeThickness="3" Data="M45,85 H173"/>
+                            <Path Stroke="#2FB6A3" StrokeThickness="3" Data="M80,85 H90 Q111,85 111,106 V120 Q111,141 132,141 H174"/>
+                            <Border Canvas.Left="5" Canvas.Top="66" Background="#554ADC" CornerRadius="10" Padding="15,10">
+                                <TextBlock Foreground="White" FontFamily="Consolas" FontWeight="Bold" FontSize="15" Text="Router"/>
+                            </Border>
+                            <Ellipse Canvas.Left="104" Canvas.Top="78" Width="14" Height="14" Fill="White" Stroke="#6454D9" StrokeThickness="4"/>
+                            <Border Canvas.Left="152" Canvas.Top="11" Background="White" Padding="13,9" CornerRadius="8" BorderThickness="1" BorderBrush="#D4D3F7">
+                                <TextBlock Text="/home" FontFamily="Consolas" Foreground="#5046BD" FontSize="15"/>
+                            </Border>
+                            <Border Canvas.Left="152" Canvas.Top="67" Background="White" Padding="13,9" CornerRadius="8" BorderThickness="1" BorderBrush="#D4D3F7">
+                                <TextBlock Text="/user/:id" FontFamily="Consolas" Foreground="#5046BD" FontSize="15"/>
+                            </Border>
+                            <Border Canvas.Left="152" Canvas.Top="123" Background="White" Padding="13,9" CornerRadius="8" BorderThickness="1" BorderBrush="#C0EAE2">
+                                <TextBlock Text="/workspace" FontFamily="Consolas" Foreground="#108876" FontSize="15"/>
+                            </Border>
+                        </Canvas>
+                    </Viewbox>
+                </Grid>
+            </Border>
+            <TextBlock Classes="section" Text="从示例入手" Margin="0,18,0,10"/>
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                <r:RouterLink Classes="topic" To="{Binding Projects.Tasks}" AutomationProperties.Name="直达第三级">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="嵌套路由   ↗" FontSize="16" FontWeight="SemiBold" Foreground="#5145CB"/>
+                        <TextBlock Classes="caption" Text="直达第三级，切换项目查看页面状态。"/>
+                    </StackPanel>
+                </r:RouterLink>
+                <Button Classes="topic" Grid.Column="1" Command="{Binding Users.OpenUserCommand}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="参数与缓存   ↗" FontSize="16" FontWeight="SemiBold" Foreground="#067D72"/>
+                        <TextBlock Classes="caption" Text="{Binding Users.UserId, StringFormat='打开用户 {0}，输入草稿并切换用户。'}"/>
+                    </StackPanel>
+                </Button>
+                <Button Classes="topic" Grid.Column="2" Command="{Binding OpenSettingsCommand}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="导航守卫   ↗" FontSize="16" FontWeight="SemiBold" Foreground="#8750BD"/>
+                        <TextBlock Classes="caption" Text="切换管理权限，观察守卫执行顺序。"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,8">
+                <TextBlock Classes="section" VerticalAlignment="Center" Text="注册一条路由"/>
+                <r:RouterLink Classes="plain" Grid.Column="1" To="/guide/registration" Content="注册方式  →"/>
+            </Grid>
+            <local:CodeBlock DataContext="{Binding Registration}"/>
+            <TextBlock Classes="caption" Margin="0,12,0,0" Text="访问 /user/1001 时，路由器解析数字参数 id，创建页面并绑定控制器。不同用户按路径分别缓存。"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

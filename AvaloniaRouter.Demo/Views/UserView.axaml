@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             xmlns:r="using:AvaloniaRouter"
+             x:Class="AvaloniaRouter.Demo.Views.UserView" x:DataType="vm:UserViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="12">
+            <TextBlock FontWeight="SemiBold" FontSize="20" Text="{Binding UserId, StringFormat='用户 {0}'}"/>
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <TextBlock Foreground="#08786B" Text="{Binding Tab, StringFormat='当前选项卡 · {0}'}"/>
+                <TextBlock Foreground="#496580" Text="{Binding Route.Name, StringFormat='当前路由 · {0}'}"/>
+            </StackPanel>
+            <TextBox Height="76" Text="{Binding Draft}" AcceptsReturn="True" TextWrapping="Wrap"
+                     PlaceholderText="在这里输入草稿，再切换到另一个用户"/>
+            <WrapPanel>
+                <CheckBox Margin="0,0,16,0" IsChecked="{Binding BlockLeave}" Content="禁止离开当前用户"/>
+                <CheckBox IsChecked="{Binding BlockUpdate}" Content="禁止切换子页或查询参数"/>
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <r:RouterLink To="{Binding ActivityRoute}" Content="查看活动记录"/>
+                <Button Command="{Binding ReplaceHomeCommand}" Content="替换为首页"/>
+            </StackPanel>
+            <r:RouterView HorizontalContentAlignment="Stretch" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

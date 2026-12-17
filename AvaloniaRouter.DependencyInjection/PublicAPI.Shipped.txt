@@ -1,0 +1,18 @@
+Microsoft.Extensions.DependencyInjection.RouteServicePolicy.ActivateUnregistered = 1
+Microsoft.Extensions.DependencyInjection.RouteServicePolicy.RequireRegistration = 0
+class Microsoft.Extensions.DependencyInjection.RouterServiceExtensions : object
+class Microsoft.Extensions.DependencyInjection.RouterWindowScope : object + System.IAsyncDisposable
+class Microsoft.Extensions.DependencyInjection.ServiceComponentFactory : object + AvaloniaRouter.IRouteComponentFactory
+enum Microsoft.Extensions.DependencyInjection.RouteServicePolicy : System.Enum
+public AvaloniaRouter.IRouter Microsoft.Extensions.DependencyInjection.RouterWindowScope.Router { get; }
+public AvaloniaRouter.RouteInstance Microsoft.Extensions.DependencyInjection.ServiceComponentFactory.Create(System.Type type)
+public AvaloniaRouter.RouteInstance Microsoft.Extensions.DependencyInjection.ServiceComponentFactory.CreateKeyed(System.Type type, object key)
+public Microsoft.Extensions.DependencyInjection.RouteServicePolicy.RouteServicePolicy()
+public Microsoft.Extensions.DependencyInjection.ServiceComponentFactory.ServiceComponentFactory(System.IServiceProvider provider, bool requireRegistration = false)
+public System.IServiceProvider Microsoft.Extensions.DependencyInjection.RouterWindowScope.Services { get; }
+public System.Threading.Tasks.ValueTask Microsoft.Extensions.DependencyInjection.RouterWindowScope.DisposeAsync()
+public static Microsoft.Extensions.DependencyInjection.IServiceCollection Microsoft.Extensions.DependencyInjection.RouterServiceExtensions.AddAvaloniaRouter(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<AvaloniaRouter.RouteBuilder> configure, System.Action<AvaloniaRouter.RouterOptions> configureOptions, Microsoft.Extensions.DependencyInjection.RouteServicePolicy policy = Microsoft.Extensions.DependencyInjection.RouteServicePolicy.RequireRegistration, bool createPageScope = false)
+public static Microsoft.Extensions.DependencyInjection.IServiceCollection Microsoft.Extensions.DependencyInjection.RouterServiceExtensions.AddAvaloniaRouter(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<AvaloniaRouter.RouteBuilder> configure, bool requireRegistration, int cacheCapacity = 20, bool createPageScope = false)
+public static Microsoft.Extensions.DependencyInjection.IServiceCollection Microsoft.Extensions.DependencyInjection.RouterServiceExtensions.AddAvaloniaRouter(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<AvaloniaRouter.RouteBuilder> configure, int cacheCapacity = 20)
+public static Microsoft.Extensions.DependencyInjection.IServiceCollection Microsoft.Extensions.DependencyInjection.RouterServiceExtensions.AddKeyedAvaloniaRouter(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, object key, System.Action<AvaloniaRouter.RouteBuilder> configure, System.Action<AvaloniaRouter.RouterOptions>? configureOptions = null, Microsoft.Extensions.DependencyInjection.RouteServicePolicy policy = Microsoft.Extensions.DependencyInjection.RouteServicePolicy.RequireRegistration, bool createPageScope = false)
+public static System.Threading.Tasks.ValueTask<Microsoft.Extensions.DependencyInjection.RouterWindowScope> Microsoft.Extensions.DependencyInjection.RouterServiceExtensions.CreateRouterScopeAsync(this System.IServiceProvider provider, object? key = null)

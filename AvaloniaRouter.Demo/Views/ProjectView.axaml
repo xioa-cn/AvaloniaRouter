@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             xmlns:r="using:AvaloniaRouter"
+             x:Class="AvaloniaRouter.Demo.Views.ProjectView"
+             x:DataType="vm:ProjectViewModel">
+    <StackPanel Spacing="16">
+        <!-- 二级页面由项目编号区分，两个标签切换下方的第三级出口。 -->
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock Classes="level" Text="{Binding ProjectName, StringFormat='第二级 · {0}'}" />
+                <TextBlock Classes="path" Text="{Binding ProjectId, StringFormat='projects/{0}'}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <r:RouterLink Classes="tab" To="{Binding Overview}" Content="概览" />
+                <r:RouterLink Classes="tab" To="{Binding Tasks}" Content="任务" />
+            </StackPanel>
+        </Grid>
+        <Border Background="#F3F7FB" CornerRadius="8" Padding="18,16">
+            <r:RouterView HorizontalContentAlignment="Stretch" />
+        </Border>
+    </StackPanel>
+</UserControl>

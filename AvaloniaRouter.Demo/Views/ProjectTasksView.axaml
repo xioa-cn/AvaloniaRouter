@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             xmlns:r="using:AvaloniaRouter"
+             x:Class="AvaloniaRouter.Demo.Views.ProjectTasksView"
+             x:DataType="vm:ProjectViewModel">
+    <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+            <StackPanel Spacing="3">
+                <TextBlock Classes="level" Text="第三级 · 项目任务" />
+                <TextBlock Classes="path" Text="tasks" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="#08786B"
+                       Text="{Binding CompletedCount, StringFormat='已完成 {0} / 3 项'}" />
+        </Grid>
+        <CheckBox IsChecked="{Binding DesignReviewed, Mode=TwoWay}" Content="确认设计稿" />
+        <CheckBox IsChecked="{Binding TestsPassed, Mode=TwoWay}" Content="完成回归测试" />
+        <CheckBox IsChecked="{Binding ReleaseChecked, Mode=TwoWay}" Content="核对发布清单" />
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             xmlns:router="using:AvaloniaRouter"
+             x:Class="AvaloniaRouter.Demo.Views.MissingView"
+             x:DataType="vm:MainViewModel">
+    <StackPanel Spacing="18">
+        <TextBlock Text="404" FontWeight="SemiBold" FontSize="44" />
+        <TextBlock TextWrapping="Wrap" Text="{Binding Router.CurrentRoute.Path, StringFormat='未找到路径 {0}'}" />
+        <router:RouterLink To="/home" Content="返回首页" Replace="True" />
+    </StackPanel>
+</UserControl>

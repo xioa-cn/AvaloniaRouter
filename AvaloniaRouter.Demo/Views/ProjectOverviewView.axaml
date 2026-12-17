@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             xmlns:r="using:AvaloniaRouter"
+             x:Class="AvaloniaRouter.Demo.Views.ProjectOverviewView"
+             x:DataType="vm:ProjectViewModel">
+    <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3">
+                <TextBlock Classes="level" Text="第三级 · 项目概览" />
+                <TextBlock Classes="path" Text="overview" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="#08786B"
+                       Text="{Binding CompletedCount, StringFormat='已完成 {0} / 3 项'}" />
+        </Grid>
+        <ProgressBar Minimum="0" Maximum="3" Value="{Binding CompletedCount, Mode=OneWay}"
+                     Foreground="#08786B" Height="6" />
+        <TextBox Text="{Binding Note, Mode=TwoWay}" PlaceholderText="写下项目备注，切换页面后再回来查看" />
+        <r:RouterLink To="{Binding Tasks}" Content="查看任务" />
+    </StackPanel>
+</UserControl>

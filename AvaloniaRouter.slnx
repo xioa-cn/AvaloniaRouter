@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/core/">
+    <Project Path="AvaloniaRouter.DependencyInjection/AvaloniaRouter.DependencyInjection.csproj" />
+    <Project Path="AvaloniaRouter.Generator/AvaloniaRouter.Generator.csproj" />
+    <Project Path="AvaloniaRouter/AvaloniaRouter.csproj" />
+  </Folder>
+  <Project Path="AvaloniaRouter.Demo/AvaloniaRouter.Demo.csproj" />
+  <Project Path="AvaloniaRouter.Tests/AvaloniaRouter.Tests.csproj" />
+  <Project Path="AvaloniaRouter.Benchmarks/AvaloniaRouter.Benchmarks.csproj" />
+  <Project Path="eng/ApiBaseline/ApiBaseline.csproj" />
+</Solution>

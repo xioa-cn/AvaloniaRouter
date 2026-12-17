@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <ProjectReference Include="..\AvaloniaRouter\AvaloniaRouter.csproj" />
+        <!-- net11.0 的引用程序集已包含 DI 抽象。 -->
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(DiAbstractionsVersion)" Condition="'$(TargetFramework)' != 'net11.0'" />
+    </ItemGroup>
+</Project>

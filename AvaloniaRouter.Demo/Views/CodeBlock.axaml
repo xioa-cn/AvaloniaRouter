@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:AvaloniaRouter.Demo.Models"
+             xmlns:local="using:AvaloniaRouter.Demo.Views"
+             x:Class="AvaloniaRouter.Demo.Views.CodeBlock" x:DataType="m:CodeSample">
+    <UserControl.Styles>
+        <Style Selector="Button.copy:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3B4B68"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.copy:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#465A7C"/>
+        </Style>
+        <Style Selector="Button.copy.copied /template/ ContentPresenter">
+            <Setter Property="Background" Value="#164840"/>
+            <Setter Property="Foreground" Value="#9CFFDA"/>
+        </Style>
+        <Style Selector="Button.copy.failed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#563A28"/>
+            <Setter Property="Foreground" Value="#FFDCAD"/>
+        </Style>
+    </UserControl.Styles>
+    <Border Background="#182238" CornerRadius="10" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,Auto">
+            <Border BorderBrush="#313D55" BorderThickness="0,0,0,1" Padding="18,6,10,6">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <TextBlock FontFamily="Consolas" FontWeight="SemiBold" FontSize="13" Foreground="#C3CBE0"
+                               VerticalAlignment="Center" Text="{Binding Language}"/>
+                    <Button Grid.Column="2" Classes="copy" Click="CopyCode" Background="#2A3852" Foreground="#E0E7F5"
+                            BorderThickness="0" Padding="10,4" MinHeight="28" MinWidth="82" FontSize="12"
+                            HorizontalContentAlignment="Center" AutomationProperties.Name="复制代码">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Grid Width="14" Height="14" VerticalAlignment="Center">
+                                <Path x:Name="CopyIcon" Stroke="{Binding #CopyLabel.Foreground}" StrokeThickness="1.3"
+                                      Data="M4,4 H12 V13 H4 Z M2,10 H1 V1 H9 V2"/>
+                                <Path x:Name="CheckIcon" Stroke="{Binding #CopyLabel.Foreground}" StrokeThickness="1.8"
+                                      Data="M1,7 L5,11 L13,3" IsVisible="False"/>
+                            </Grid>
+                            <TextBlock x:Name="CopyLabel" Text="复制" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+            <ScrollViewer Classes="docs" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          Margin="18,0,12,0" Padding="0,12,0,14">
+                <local:GuideText IsCode="True" Source="{Binding Code}" FontFamily="Consolas" FontSize="14"
+                                 LineHeight="22" Foreground="#E2E8F3" TextWrapping="NoWrap"/>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>

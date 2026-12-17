@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(RouterFrameworks)</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)"/>
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)"/>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="$(DiVersion)"/>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1"/>
+    <PackageReference Include="xunit" Version="2.9.3"/>
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all"/>
+    <ProjectReference Include="../AvaloniaRouter/AvaloniaRouter.csproj"/>
+    <ProjectReference Include="../AvaloniaRouter.Demo/AvaloniaRouter.Demo.csproj"/>
+    <ProjectReference Include="../AvaloniaRouter.DependencyInjection/AvaloniaRouter.DependencyInjection.csproj"/>
+    <ProjectReference Include="../AvaloniaRouter.Generator/AvaloniaRouter.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>
+  </ItemGroup>
+</Project>

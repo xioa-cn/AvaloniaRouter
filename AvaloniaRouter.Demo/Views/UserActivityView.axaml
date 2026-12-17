@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             xmlns:r="using:AvaloniaRouter"
+             x:Class="AvaloniaRouter.Demo.Views.UserActivityView"
+             x:DataType="vm:UserActivityViewModel">
+    <StackPanel Spacing="12">
+        <Separator />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <r:RouterLink Classes="tab" To="{Binding Logins}" Content="登录记录" />
+            <r:RouterLink Classes="tab" To="{Binding Changes}" Content="操作记录" />
+            <r:RouterLink To="{Binding Profile}" Content="收起记录" />
+        </StackPanel>
+        <r:RouterView HorizontalContentAlignment="Stretch" />
+    </StackPanel>
+</UserControl>

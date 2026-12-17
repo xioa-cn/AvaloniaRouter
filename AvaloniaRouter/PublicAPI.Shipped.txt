@@ -1,0 +1,688 @@
+Avalonia.Controls.Control? AvaloniaRouter.IRouter.GetView(int depth = 0, string outlet = "default")
+Avalonia.Controls.Control? AvaloniaRouter.IRouter.NavigationFeedback { get; }
+AvaloniaRouter.CacheMode.ByFullPath = 3
+AvaloniaRouter.CacheMode.ByPath = 2
+AvaloniaRouter.CacheMode.ByRoute = 1
+AvaloniaRouter.CacheMode.Custom = 4
+AvaloniaRouter.CacheMode.None = 0
+AvaloniaRouter.HistorySnapshot AvaloniaRouter.IRouterHistory.Export()
+AvaloniaRouter.IRouteComponentFactory AvaloniaRouter.IRouteComponentScope.Factory { get; }
+AvaloniaRouter.IRouteComponentScope? AvaloniaRouter.IRouteComponentFactory.CreatePageScope(AvaloniaRouter.IRouter router)
+AvaloniaRouter.IRouterHistory AvaloniaRouter.IRouter.History { get; }
+AvaloniaRouter.NavigationStatus.Cancelled = 2
+AvaloniaRouter.NavigationStatus.Duplicate = 1
+AvaloniaRouter.NavigationStatus.Error = 7
+AvaloniaRouter.NavigationStatus.MatchTimeout = 8
+AvaloniaRouter.NavigationStatus.NotFound = 4
+AvaloniaRouter.NavigationStatus.OutOfRange = 5
+AvaloniaRouter.NavigationStatus.RedirectLoop = 6
+AvaloniaRouter.NavigationStatus.Success = 0
+AvaloniaRouter.NavigationStatus.Superseded = 3
+AvaloniaRouter.RouteCache AvaloniaRouter.IRouter.Cache { get; }
+AvaloniaRouter.RouteCacheEventKind.Capacity = 2
+AvaloniaRouter.RouteCacheEventKind.Expired = 4
+AvaloniaRouter.RouteCacheEventKind.Hit = 0
+AvaloniaRouter.RouteCacheEventKind.Miss = 1
+AvaloniaRouter.RouteCacheEventKind.Quota = 3
+AvaloniaRouter.RouteCacheEventKind.Removed = 5
+AvaloniaRouter.RouteContext AvaloniaRouter.IRouteNavigator.CurrentRoute { get; }
+AvaloniaRouter.RouteContext AvaloniaRouter.IRouteNavigator.Resolve(AvaloniaRouter.RouteLocation target)
+AvaloniaRouter.RouteInstance AvaloniaRouter.IRouteComponentFactory.Create(System.Type type)
+AvaloniaRouter.RouteInstance AvaloniaRouter.IRouteComponentFactory.CreateKeyed(System.Type type, object key)
+AvaloniaRouter.RouteLoadMode.Lazy = 0
+AvaloniaRouter.RouteLoadMode.Preload = 1
+AvaloniaRouter.RouteLocation? AvaloniaRouter.IRouterHistory.At(int delta)
+AvaloniaRouter.RouteLocation? AvaloniaRouter.IRouterHistory.Current { get; }
+System.Collections.Generic.IReadOnlyList<AvaloniaRouter.RouteRecordSnapshot> AvaloniaRouter.IRouteTable.GetRoutes()
+System.IDisposable AvaloniaRouter.IRouteGuards.AfterEach(System.Action<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteContext, AvaloniaRouter.NavigationResult?> hook)
+System.IDisposable AvaloniaRouter.IRouteGuards.BeforeEach(AvaloniaRouter.CancellableRouteGuard guard)
+System.IDisposable AvaloniaRouter.IRouteGuards.BeforeEach(AvaloniaRouter.RouteGuard guard)
+System.IDisposable AvaloniaRouter.IRouteGuards.BeforeResolve(AvaloniaRouter.CancellableRouteGuard guard)
+System.IDisposable AvaloniaRouter.IRouteGuards.BeforeResolve(AvaloniaRouter.RouteGuard guard)
+System.IDisposable AvaloniaRouter.IRouteGuards.OnError(System.Action<System.Exception> handler)
+System.IDisposable AvaloniaRouter.IRouteTable.AddRoute(AvaloniaRouter.RouteRecord record)
+System.IDisposable AvaloniaRouter.IRouteTable.AddRoute(string parentName, AvaloniaRouter.RouteRecord record)
+System.IDisposable AvaloniaRouter.IRouteTable.AddRoutes(System.Collections.Generic.IEnumerable<AvaloniaRouter.RouteRecord> records, string? parentName = null)
+System.Threading.Tasks.Task AvaloniaRouter.IRouteNavigator.IsReadyAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+System.Threading.Tasks.Task AvaloniaRouter.IRouteTable.WaitForRouteCleanupAsync()
+System.Threading.Tasks.Task AvaloniaRouter.IRouter.PreloadAsync(AvaloniaRouter.RouteLocation target, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+System.Threading.Tasks.Task AvaloniaRouter.IRouter.PreloadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+System.Threading.Tasks.Task AvaloniaRouter.IRouterHistory.SaveAsync(System.IO.Stream output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+System.Threading.Tasks.Task<Avalonia.Controls.Control> AvaloniaRouter.IRouteViewModule.LoadAsync(AvaloniaRouter.RouteFactoryContext context)
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult> AvaloniaRouter.IBeforeRouteEnter.BeforeRouteEnterAsync(AvaloniaRouter.RouteContext to, AvaloniaRouter.RouteContext from)
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult> AvaloniaRouter.IBeforeRouteEnter.BeforeRouteEnterAsync(AvaloniaRouter.RouteContext to, AvaloniaRouter.RouteContext from, System.Threading.CancellationToken cancellationToken)
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult> AvaloniaRouter.IBeforeRouteLeave.BeforeRouteLeaveAsync(AvaloniaRouter.RouteContext to, AvaloniaRouter.RouteContext from)
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult> AvaloniaRouter.IBeforeRouteLeave.BeforeRouteLeaveAsync(AvaloniaRouter.RouteContext to, AvaloniaRouter.RouteContext from, System.Threading.CancellationToken cancellationToken)
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult> AvaloniaRouter.IBeforeRouteUpdate.BeforeRouteUpdateAsync(AvaloniaRouter.RouteContext to, AvaloniaRouter.RouteContext from)
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult> AvaloniaRouter.IBeforeRouteUpdate.BeforeRouteUpdateAsync(AvaloniaRouter.RouteContext to, AvaloniaRouter.RouteContext from, System.Threading.CancellationToken cancellationToken)
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.IRouteNavigator.BackAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.IRouteNavigator.ForwardAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.IRouteNavigator.GoAsync(int delta, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.IRouteNavigator.PushAsync(AvaloniaRouter.RouteLocation target, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.IRouteNavigator.ReplaceAsync(AvaloniaRouter.RouteLocation target, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+System.Windows.Input.ICommand AvaloniaRouter.IRouter.BackCommand { get; }
+System.Windows.Input.ICommand AvaloniaRouter.IRouter.ForwardCommand { get; }
+System.Windows.Input.ICommand AvaloniaRouter.IRouter.PushCommand { get; }
+bool AvaloniaRouter.IRouteNavigator.CanGoBack { get; }
+bool AvaloniaRouter.IRouteNavigator.CanGoForward { get; }
+bool AvaloniaRouter.IRouteNavigator.IsBackNavigation { get; }
+bool AvaloniaRouter.IRouteNavigator.IsNavigating { get; }
+bool AvaloniaRouter.IRouteTable.HasRoute(string name)
+bool AvaloniaRouter.IRouteTable.RemoveRoute(string name)
+class AvaloniaRouter.DesktopNavigation : object
+class AvaloniaRouter.DesktopNavigationOptions : object
+class AvaloniaRouter.HistoryPersistence : object
+class AvaloniaRouter.KeepAliveAttribute : System.Attribute
+class AvaloniaRouter.MemoryHistory : object + AvaloniaRouter.IRouterHistory
+class AvaloniaRouter.ModelRouteBuilder<TModel> where TModel : class : AvaloniaRouter.RouteBuilderBase<AvaloniaRouter.ModelRouteBuilder<TModel>>
+class AvaloniaRouter.NavigationExtensions : object
+class AvaloniaRouter.NavigationGuard : object
+class AvaloniaRouter.RouteAttribute : System.Attribute
+class AvaloniaRouter.RouteBindingOptions : object
+class AvaloniaRouter.RouteBuilder : object
+class AvaloniaRouter.RouteBuilderBase<TSelf> where TSelf : AvaloniaRouter.RouteBuilderBase<TSelf> : object
+class AvaloniaRouter.RouteCache : object
+class AvaloniaRouter.RouteComponent : object
+class AvaloniaRouter.RouteContext : object
+class AvaloniaRouter.RouteEnterContext : object
+class AvaloniaRouter.RouteGuardCollection : System.Collections.ObjectModel.Collection<AvaloniaRouter.CancellableRouteGuard>
+class AvaloniaRouter.RouteLinkState : object + System.ComponentModel.INotifyPropertyChanged + System.IDisposable
+class AvaloniaRouter.RouteMeta : System.Collections.Generic.Dictionary<string, object?>
+class AvaloniaRouter.RouteMetaAttribute : System.Attribute
+class AvaloniaRouter.RouteMetadata : System.Collections.ObjectModel.ReadOnlyDictionary<string, object?>
+class AvaloniaRouter.RouteParamAttribute : System.Attribute
+class AvaloniaRouter.RouteQueryAttribute : System.Attribute
+class AvaloniaRouter.RouteQueryCodec : object
+class AvaloniaRouter.RouteRecord : object
+class AvaloniaRouter.RouteRecordBuilder : AvaloniaRouter.RouteBuilderBase<AvaloniaRouter.RouteRecordBuilder>
+class AvaloniaRouter.RouteRecordSnapshot : object
+class AvaloniaRouter.RouteRef : object + System.ComponentModel.INotifyPropertyChanged
+class AvaloniaRouter.RouteViewContext : object + System.ComponentModel.INotifyPropertyChanged
+class AvaloniaRouter.Router : object + AvaloniaRouter.IRouteGuards + AvaloniaRouter.IRouteNavigator + AvaloniaRouter.IRouteTable + AvaloniaRouter.IRouter + System.ComponentModel.INotifyPropertyChanged + System.IAsyncDisposable
+class AvaloniaRouter.RouterDiagnostics : object
+class AvaloniaRouter.RouterHooks : object
+class AvaloniaRouter.RouterLink : Avalonia.Controls.Button
+class AvaloniaRouter.RouterOptions : object
+class AvaloniaRouter.RouterView : Avalonia.Controls.TransitioningContentControl
+class AvaloniaRouter.SharedElementTransition : object + Avalonia.Animation.IPageTransition
+delegate AvaloniaRouter.CancellableRouteGuard : System.MulticastDelegate
+delegate AvaloniaRouter.RouteGuard : System.MulticastDelegate
+enum AvaloniaRouter.CacheMode : System.Enum
+enum AvaloniaRouter.NavigationStatus : System.Enum
+enum AvaloniaRouter.RouteCacheEventKind : System.Enum
+enum AvaloniaRouter.RouteLoadMode : System.Enum
+event System.Action<System.Exception>? AvaloniaRouter.IRouteGuards.Error
+int AvaloniaRouter.IRouteTable.RoutesVersion { get; }
+int AvaloniaRouter.IRouterHistory.Count { get; }
+int AvaloniaRouter.IRouterHistory.Index { get; }
+interface AvaloniaRouter.IBeforeRouteEnter
+interface AvaloniaRouter.IBeforeRouteLeave
+interface AvaloniaRouter.IBeforeRouteUpdate
+interface AvaloniaRouter.IRouteActivated
+interface AvaloniaRouter.IRouteComponentFactory
+interface AvaloniaRouter.IRouteComponentScope + System.IAsyncDisposable
+interface AvaloniaRouter.IRouteDeactivated
+interface AvaloniaRouter.IRouteEnter
+interface AvaloniaRouter.IRouteGuards
+interface AvaloniaRouter.IRouteLeave
+interface AvaloniaRouter.IRouteNavigator + System.ComponentModel.INotifyPropertyChanged
+interface AvaloniaRouter.IRouteTable
+interface AvaloniaRouter.IRouteUpdate
+interface AvaloniaRouter.IRouteViewModule
+interface AvaloniaRouter.IRouter + AvaloniaRouter.IRouteGuards + AvaloniaRouter.IRouteNavigator + AvaloniaRouter.IRouteTable + System.ComponentModel.INotifyPropertyChanged + System.IAsyncDisposable
+interface AvaloniaRouter.IRouterHistory
+protected AvaloniaRouter.RouteBuilderBase<TSelf>.RouteBuilderBase(AvaloniaRouter.RouteRecord record)
+protected AvaloniaRouter.RouteRecord AvaloniaRouter.RouteBuilderBase<TSelf>.Record { get; }
+protected override System.Type AvaloniaRouter.RouterLink.StyleKeyOverride { get; }
+protected override System.Type AvaloniaRouter.RouterView.StyleKeyOverride { get; }
+protected override bool AvaloniaRouter.RouterView.RegisterContentPresenter(Avalonia.Controls.Presenters.ContentPresenter presenter)
+protected override void AvaloniaRouter.RouterLink.OnAttachedToLogicalTree(Avalonia.LogicalTree.LogicalTreeAttachmentEventArgs e)
+protected override void AvaloniaRouter.RouterLink.OnClick()
+protected override void AvaloniaRouter.RouterLink.OnDetachedFromLogicalTree(Avalonia.LogicalTree.LogicalTreeAttachmentEventArgs e)
+protected override void AvaloniaRouter.RouterLink.OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs change)
+protected override void AvaloniaRouter.RouterView.OnAttachedToLogicalTree(Avalonia.LogicalTree.LogicalTreeAttachmentEventArgs e)
+protected override void AvaloniaRouter.RouterView.OnDetachedFromLogicalTree(Avalonia.LogicalTree.LogicalTreeAttachmentEventArgs e)
+protected override void AvaloniaRouter.RouterView.OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs change)
+public Avalonia.Animation.IPageTransition? AvaloniaRouter.RouteRecord.LeaveTransition { get; set; }
+public Avalonia.Animation.IPageTransition? AvaloniaRouter.RouteRecord.Transition { get; set; }
+public Avalonia.Animation.IPageTransition? AvaloniaRouter.RouteRecordSnapshot.LeaveTransition { get; }
+public Avalonia.Animation.IPageTransition? AvaloniaRouter.RouteRecordSnapshot.Transition { get; }
+public Avalonia.Controls.Control? AvaloniaRouter.RouteViewContext.Component { get; }
+public Avalonia.Controls.Control? AvaloniaRouter.Router.GetView(int depth = 0, string outlet = "default")
+public Avalonia.Controls.Control? AvaloniaRouter.Router.NavigationFeedback { get; }
+public AvaloniaRouter.CacheMode AvaloniaRouter.KeepAliveAttribute.Mode { get; }
+public AvaloniaRouter.CacheMode AvaloniaRouter.RouteRecord.CacheMode { get; set; }
+public AvaloniaRouter.CacheMode AvaloniaRouter.RouteRecordSnapshot.CacheMode { get; }
+public AvaloniaRouter.CacheMode.CacheMode()
+public AvaloniaRouter.CacheMode? AvaloniaRouter.RouteCacheRule.Mode { get; init; }
+public AvaloniaRouter.CancellableRouteGuard.CancellableRouteGuard(object @object, nint method)
+public AvaloniaRouter.DesktopNavigationOptions.DesktopNavigationOptions()
+public AvaloniaRouter.HistorySnapshot AvaloniaRouter.HistorySnapshot.<Clone>$()
+public AvaloniaRouter.HistorySnapshot AvaloniaRouter.MemoryHistory.Export()
+public AvaloniaRouter.HistorySnapshot.HistorySnapshot(int Index, string[] Paths)
+public AvaloniaRouter.HistoryStateCodec AvaloniaRouter.HistoryStateCodec.<Clone>$()
+public AvaloniaRouter.HistoryStateCodec.HistoryStateCodec(System.Func<object, string> Encode, System.Func<string, object?> Decode)
+public AvaloniaRouter.IRouteComponentFactory AvaloniaRouter.RouteFactoryContext.ComponentFactory { get; init; }
+public AvaloniaRouter.IRouteComponentFactory AvaloniaRouter.RouterOptions.ComponentFactory { get; set; }
+public AvaloniaRouter.IRouter AvaloniaRouter.RouteFactoryContext.Router { get; init; }
+public AvaloniaRouter.IRouterHistory AvaloniaRouter.Router.History { get; }
+public AvaloniaRouter.IRouterHistory? AvaloniaRouter.RouterOptions.History { get; set; }
+public AvaloniaRouter.KeepAliveAttribute.KeepAliveAttribute(AvaloniaRouter.CacheMode mode = AvaloniaRouter.CacheMode.ByRoute)
+public AvaloniaRouter.MemoryHistory.MemoryHistory()
+public AvaloniaRouter.ModelRouteBuilder<TModel> AvaloniaRouter.ModelRouteBuilder<TModel>.AssignChildController<TChild>(System.Action<TModel, TChild> assign) where TChild : class
+public AvaloniaRouter.ModelRouteBuilder<TModel> AvaloniaRouter.ModelRouteBuilder<TModel>.AssignChildController<TChild>(System.Action<TModel, TChild> assign, object? key) where TChild : class
+public AvaloniaRouter.ModelRouteBuilder<TModel> AvaloniaRouter.ModelRouteBuilder<TModel>.Props<TValue>(System.Linq.Expressions.Expression<System.Func<TModel, TValue>> property, System.Func<AvaloniaRouter.RouteContext, TValue> value)
+public AvaloniaRouter.ModelRouteBuilder<TModel> AvaloniaRouter.RouteRecordBuilder.Controller<TModel>() where TModel : class
+public AvaloniaRouter.ModelRouteBuilder<TModel> AvaloniaRouter.RouteRecordBuilder.Controller<TModel>(System.Func<AvaloniaRouter.RouteFactoryContext, TModel> factory) where TModel : class
+public AvaloniaRouter.ModelRouteBuilder<TModel> AvaloniaRouter.RouteRecordBuilder.Controller<TModel>(System.Func<TModel> factory) where TModel : class
+public AvaloniaRouter.ModelRouteBuilder<TModel> AvaloniaRouter.RouteRecordBuilder.Controller<TModel>(TModel instance) where TModel : class
+public AvaloniaRouter.ModelRouteBuilder<TModel> AvaloniaRouter.RouteRecordBuilder.Controller<TModel>(object? key) where TModel : class
+public AvaloniaRouter.ModelRouteBuilder<TModel> AvaloniaRouter.RouteRecordBuilder.ControllerAsync<TModel>(System.Func<AvaloniaRouter.RouteFactoryContext, System.Threading.Tasks.Task<TModel>> factory) where TModel : class
+public AvaloniaRouter.ModelRouteBuilder<TModel>.ModelRouteBuilder(AvaloniaRouter.RouteRecord record)
+public AvaloniaRouter.NavigationGuardResult AvaloniaRouter.NavigationGuardResult.<Clone>$()
+public AvaloniaRouter.NavigationGuardResult.NavigationGuardResult(bool Allowed, AvaloniaRouter.RouteLocation? RedirectTo = null)
+public AvaloniaRouter.NavigationResult AvaloniaRouter.NavigationResult.<Clone>$()
+public AvaloniaRouter.NavigationResult.NavigationResult(AvaloniaRouter.NavigationStatus Status, AvaloniaRouter.RouteContext Route, System.Exception? Error = null)
+public AvaloniaRouter.NavigationStatus AvaloniaRouter.NavigationResult.Status { get; init; }
+public AvaloniaRouter.NavigationStatus.NavigationStatus()
+public AvaloniaRouter.RouteAttribute.RouteAttribute(string path)
+public AvaloniaRouter.RouteBindingOptions AvaloniaRouter.RouteBindingOptions.AddConverter<T>(System.Func<string, T> parse)
+public AvaloniaRouter.RouteBindingOptions AvaloniaRouter.RouterOptions.Binding { get; set; }
+public AvaloniaRouter.RouteBindingOptions.RouteBindingOptions()
+public AvaloniaRouter.RouteBuilder.RouteBuilder()
+public AvaloniaRouter.RouteCache AvaloniaRouter.Router.Cache { get; }
+public AvaloniaRouter.RouteCacheContext AvaloniaRouter.RouteCacheContext.<Clone>$()
+public AvaloniaRouter.RouteCacheContext.RouteCacheContext(string Path, string? Name, AvaloniaRouter.RouteMetadata Meta)
+public AvaloniaRouter.RouteCacheEvent AvaloniaRouter.RouteCacheEvent.<Clone>$()
+public AvaloniaRouter.RouteCacheEvent.RouteCacheEvent(AvaloniaRouter.RouteCacheEventKind Kind, string? Name, string Path)
+public AvaloniaRouter.RouteCacheEventKind AvaloniaRouter.RouteCacheEvent.Kind { get; init; }
+public AvaloniaRouter.RouteCacheEventKind.RouteCacheEventKind()
+public AvaloniaRouter.RouteCacheRule AvaloniaRouter.RouteCacheRule.<Clone>$()
+public AvaloniaRouter.RouteCacheRule.RouteCacheRule(System.TimeSpan? TimeToLive = null, int? Quota = null, AvaloniaRouter.CacheMode? Mode = null)
+public AvaloniaRouter.RouteCacheRule? AvaloniaRouter.RouteRecord.CacheRule { get; set; }
+public AvaloniaRouter.RouteCacheRule? AvaloniaRouter.RouteRecordSnapshot.CacheRule { get; }
+public AvaloniaRouter.RouteComponent.RouteComponent(System.Type type, object? key = null)
+public AvaloniaRouter.RouteContext AvaloniaRouter.NavigationResult.Route { get; init; }
+public AvaloniaRouter.RouteContext AvaloniaRouter.RouteEnterContext.From { get; }
+public AvaloniaRouter.RouteContext AvaloniaRouter.RouteEnterContext.To { get; }
+public AvaloniaRouter.RouteContext AvaloniaRouter.RouteFactoryContext.Route { get; init; }
+public AvaloniaRouter.RouteContext AvaloniaRouter.RouteLoadError.Route { get; init; }
+public AvaloniaRouter.RouteContext AvaloniaRouter.RouteRef.Current { get; }
+public AvaloniaRouter.RouteContext AvaloniaRouter.RouteTransitionContext.From { get; init; }
+public AvaloniaRouter.RouteContext AvaloniaRouter.RouteTransitionContext.To { get; init; }
+public AvaloniaRouter.RouteContext AvaloniaRouter.RouteViewContext.Route { get; }
+public AvaloniaRouter.RouteContext AvaloniaRouter.Router.CurrentRoute { get; }
+public AvaloniaRouter.RouteContext AvaloniaRouter.Router.Resolve(AvaloniaRouter.RouteLocation target)
+public AvaloniaRouter.RouteContext? AvaloniaRouter.RouteContext.RedirectedFrom { get; }
+public AvaloniaRouter.RouteContext? AvaloniaRouter.RouteLinkState.Route { get; }
+public AvaloniaRouter.RouteContext? AvaloniaRouter.RouteRef.RedirectedFrom { get; }
+public AvaloniaRouter.RouteFactoryContext AvaloniaRouter.RouteFactoryContext.<Clone>$()
+public AvaloniaRouter.RouteFactoryContext.RouteFactoryContext(AvaloniaRouter.IRouter Router, AvaloniaRouter.RouteContext Route, AvaloniaRouter.IRouteComponentFactory ComponentFactory, System.Threading.CancellationToken CancellationToken)
+public AvaloniaRouter.RouteGuard.RouteGuard(object @object, nint method)
+public AvaloniaRouter.RouteGuard? AvaloniaRouter.RouteRecord.BeforeEnter { get; set; }
+public AvaloniaRouter.RouteGuard? AvaloniaRouter.RouteRecordSnapshot.BeforeEnter { get; }
+public AvaloniaRouter.RouteGuardCollection AvaloniaRouter.RouteRecord.BeforeEnterGuards { get; init; }
+public AvaloniaRouter.RouteGuardCollection.RouteGuardCollection()
+public AvaloniaRouter.RouteInstance.RouteInstance()
+public AvaloniaRouter.RouteInstance.RouteInstance(object Instance, bool OwnedByRouter = true)
+public AvaloniaRouter.RouteLoadError AvaloniaRouter.RouteLoadError.<Clone>$()
+public AvaloniaRouter.RouteLoadError.RouteLoadError(AvaloniaRouter.RouteContext Route, System.Exception Error, System.Func<System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult>> RetryAsync)
+public AvaloniaRouter.RouteLoadMode AvaloniaRouter.RouteAttribute.LoadMode { get; set; }
+public AvaloniaRouter.RouteLoadMode AvaloniaRouter.RouteRecord.LoadMode { get; set; }
+public AvaloniaRouter.RouteLoadMode AvaloniaRouter.RouteRecordSnapshot.LoadMode { get; }
+public AvaloniaRouter.RouteLoadMode.RouteLoadMode()
+public AvaloniaRouter.RouteLocation AvaloniaRouter.RouteLocation.<Clone>$()
+public AvaloniaRouter.RouteLocation.RouteLocation()
+public AvaloniaRouter.RouteLocation? AvaloniaRouter.MemoryHistory.At(int delta)
+public AvaloniaRouter.RouteLocation? AvaloniaRouter.MemoryHistory.Current { get; }
+public AvaloniaRouter.RouteLocation? AvaloniaRouter.NavigationGuardResult.RedirectTo { get; init; }
+public AvaloniaRouter.RouteMeta AvaloniaRouter.RouteRecord.Meta { get; init; }
+public AvaloniaRouter.RouteMeta.RouteMeta()
+public AvaloniaRouter.RouteMetaAttribute.RouteMetaAttribute(string key, object value)
+public AvaloniaRouter.RouteMetadata AvaloniaRouter.RouteCacheContext.Meta { get; init; }
+public AvaloniaRouter.RouteMetadata AvaloniaRouter.RouteContext.Meta { get; }
+public AvaloniaRouter.RouteMetadata AvaloniaRouter.RouteRecordSnapshot.Meta { get; }
+public AvaloniaRouter.RouteMetadata AvaloniaRouter.RouteRef.Meta { get; }
+public AvaloniaRouter.RouteParamAttribute.RouteParamAttribute(string? name = null)
+public AvaloniaRouter.RouteQueryAttribute.RouteQueryAttribute(string? name = null)
+public AvaloniaRouter.RouteRecord.RouteRecord()
+public AvaloniaRouter.RouteRecordBuilder AvaloniaRouter.RouteBuilder.Add(AvaloniaRouter.RouteRecord route)
+public AvaloniaRouter.RouteRecordBuilder AvaloniaRouter.RouteBuilder.Fallback<TView>() where TView : Avalonia.Controls.Control
+public AvaloniaRouter.RouteRecordBuilder AvaloniaRouter.RouteBuilder.Map(string path)
+public AvaloniaRouter.RouteRecordBuilder AvaloniaRouter.RouteBuilder.Redirect(string path, AvaloniaRouter.RouteLocation target)
+public AvaloniaRouter.RouteRecordBuilder AvaloniaRouter.RouteBuilder.Redirect(string path, System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteLocation> target)
+public AvaloniaRouter.RouteRecordBuilder AvaloniaRouter.RouteBuilder.Redirect(string path, string target)
+public AvaloniaRouter.RouteRecordBuilder.RouteRecordBuilder(AvaloniaRouter.RouteRecord record)
+public AvaloniaRouter.RouteRecordSnapshot AvaloniaRouter.RouteViewContext.Record { get; }
+public AvaloniaRouter.RouteTransitionContext AvaloniaRouter.RouteTransitionContext.<Clone>$()
+public AvaloniaRouter.RouteTransitionContext.RouteTransitionContext(AvaloniaRouter.RouteContext From, AvaloniaRouter.RouteContext To, int Depth, string Outlet)
+public AvaloniaRouter.RouterLink.RouterLink()
+public AvaloniaRouter.RouterOptions.RouterOptions()
+public AvaloniaRouter.RouterView.RouterView()
+public AvaloniaRouter.SharedElementTransition.SharedElementTransition()
+public System.Action<AvaloniaRouter.RouteContext, Avalonia.Controls.ScrollViewer, Avalonia.Vector?>? AvaloniaRouter.DesktopNavigationOptions.ScrollBehavior { get; init; }
+public System.Collections.Generic.Dictionary<string, AvaloniaRouter.RouteComponent> AvaloniaRouter.RouteRecord.Components { get; init; }
+public System.Collections.Generic.Dictionary<string, string> AvaloniaRouter.RouteLocation.Params { get; init; }
+public System.Collections.Generic.Dictionary<string, string> AvaloniaRouter.RouteLocation.Query { get; init; }
+public System.Collections.Generic.Dictionary<string, string[]> AvaloniaRouter.RouteLocation.ParamArrays { get; init; }
+public System.Collections.Generic.Dictionary<string, string[]> AvaloniaRouter.RouteLocation.QueryArrays { get; init; }
+public System.Collections.Generic.IReadOnlyDictionary<string, Avalonia.Controls.Control> AvaloniaRouter.RouteEnterContext.Views { get; }
+public System.Collections.Generic.IReadOnlyDictionary<string, AvaloniaRouter.RouteComponent> AvaloniaRouter.RouteRecordSnapshot.Components { get; }
+public System.Collections.Generic.IReadOnlyDictionary<string, AvaloniaRouter.RouteRecordSnapshot> AvaloniaRouter.RouteRecordSnapshot.Outlets { get; }
+public System.Collections.Generic.IReadOnlyDictionary<string, string> AvaloniaRouter.RouteContext.Params { get; }
+public System.Collections.Generic.IReadOnlyDictionary<string, string> AvaloniaRouter.RouteContext.Query { get; }
+public System.Collections.Generic.IReadOnlyDictionary<string, string> AvaloniaRouter.RouteRef.Params { get; }
+public System.Collections.Generic.IReadOnlyDictionary<string, string> AvaloniaRouter.RouteRef.Query { get; }
+public System.Collections.Generic.IReadOnlyList<AvaloniaRouter.CancellableRouteGuard> AvaloniaRouter.RouteRecordSnapshot.BeforeEnterGuards { get; }
+public System.Collections.Generic.IReadOnlyList<AvaloniaRouter.RouteRecordSnapshot> AvaloniaRouter.RouteContext.Matched { get; }
+public System.Collections.Generic.IReadOnlyList<AvaloniaRouter.RouteRecordSnapshot> AvaloniaRouter.RouteRecordSnapshot.Children { get; }
+public System.Collections.Generic.IReadOnlyList<AvaloniaRouter.RouteRecordSnapshot> AvaloniaRouter.RouteRef.Matched { get; }
+public System.Collections.Generic.IReadOnlyList<AvaloniaRouter.RouteRecordSnapshot> AvaloniaRouter.Router.GetRoutes()
+public System.Collections.Generic.IReadOnlyList<string> AvaloniaRouter.RouteContext.MatchedPaths { get; }
+public System.Collections.Generic.IReadOnlyList<string> AvaloniaRouter.RouteRecordSnapshot.Alias { get; }
+public System.Collections.Generic.IReadOnlyList<string> AvaloniaRouter.RouteRef.MatchedPaths { get; }
+public System.Collections.Generic.List<AvaloniaRouter.RouteRecord> AvaloniaRouter.RouteBuilder.Build()
+public System.Collections.Generic.List<AvaloniaRouter.RouteRecord> AvaloniaRouter.RouteRecord.Children { get; init; }
+public System.Collections.Generic.List<AvaloniaRouter.RouteRecord> AvaloniaRouter.RouterOptions.Routes { get; set; }
+public System.Exception AvaloniaRouter.RouteLoadError.Error { get; init; }
+public System.Exception? AvaloniaRouter.NavigationResult.Error { get; init; }
+public System.Func<Avalonia.Controls.Control, Avalonia.Controls.Control?>? AvaloniaRouter.DesktopNavigationOptions.DefaultFocus { get; init; }
+public System.Func<AvaloniaRouter.RouteCacheContext, AvaloniaRouter.RouteCacheRule?>? AvaloniaRouter.RouterOptions.CachePolicy { get; set; }
+public System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteContext, bool>? AvaloniaRouter.RouterLink.ActiveRule { get; set; }
+public System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteLocation>? AvaloniaRouter.RouteRecord.RedirectTo { get; set; }
+public System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteLocation>? AvaloniaRouter.RouteRecordSnapshot.RedirectTo { get; }
+public System.Func<AvaloniaRouter.RouteContext, string>? AvaloniaRouter.RouteRecord.CacheKey { get; set; }
+public System.Func<AvaloniaRouter.RouteContext, string>? AvaloniaRouter.RouteRecordSnapshot.CacheKey { get; }
+public System.Func<AvaloniaRouter.RouteContext, string?>? AvaloniaRouter.DesktopNavigationOptions.WindowTitle { get; init; }
+public System.Func<AvaloniaRouter.RouteFactoryContext, System.Threading.Tasks.Task<Avalonia.Controls.Control>>? AvaloniaRouter.RouteRecord.Factory { get; init; }
+public System.Func<AvaloniaRouter.RouteFactoryContext, System.Threading.Tasks.Task<Avalonia.Controls.Control>>? AvaloniaRouter.RouteRecordSnapshot.Factory { get; }
+public System.Func<AvaloniaRouter.RouteTransitionContext, Avalonia.Animation.IPageTransition?>? AvaloniaRouter.RouterView.SelectTransition { get; set; }
+public System.Func<System.Collections.Generic.IReadOnlyDictionary<string, string[]>, string> AvaloniaRouter.RouterOptions.StringifyQuery { get; set; }
+public System.Func<System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult>> AvaloniaRouter.RouteLoadError.RetryAsync { get; init; }
+public System.Func<object, string> AvaloniaRouter.HistoryStateCodec.Encode { get; init; }
+public System.Func<string, System.Collections.Generic.Dictionary<string, string[]>> AvaloniaRouter.RouterOptions.ParseQuery { get; set; }
+public System.Func<string, object?> AvaloniaRouter.HistoryStateCodec.Decode { get; init; }
+public System.IDisposable AvaloniaRouter.Router.AddRoute(AvaloniaRouter.RouteRecord record)
+public System.IDisposable AvaloniaRouter.Router.AddRoute(string parentName, AvaloniaRouter.RouteRecord record)
+public System.IDisposable AvaloniaRouter.Router.AddRoutes(System.Collections.Generic.IEnumerable<AvaloniaRouter.RouteRecord> records, string? parentName = null)
+public System.IDisposable AvaloniaRouter.Router.AfterEach(System.Action<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteContext, AvaloniaRouter.NavigationResult?> hook)
+public System.IDisposable AvaloniaRouter.Router.BeforeEach(AvaloniaRouter.CancellableRouteGuard guard)
+public System.IDisposable AvaloniaRouter.Router.BeforeEach(AvaloniaRouter.RouteGuard guard)
+public System.IDisposable AvaloniaRouter.Router.BeforeResolve(AvaloniaRouter.CancellableRouteGuard guard)
+public System.IDisposable AvaloniaRouter.Router.BeforeResolve(AvaloniaRouter.RouteGuard guard)
+public System.IDisposable AvaloniaRouter.Router.OnError(System.Action<System.Exception> handler)
+public System.Threading.CancellationToken AvaloniaRouter.RouteEnterContext.CancellationToken { get; }
+public System.Threading.CancellationToken AvaloniaRouter.RouteFactoryContext.CancellationToken { get; init; }
+public System.Threading.Tasks.Task AvaloniaRouter.MemoryHistory.SaveAsync(System.IO.Stream output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public System.Threading.Tasks.Task AvaloniaRouter.Router.IsReadyAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public System.Threading.Tasks.Task AvaloniaRouter.Router.PreloadAsync(AvaloniaRouter.RouteLocation target, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public System.Threading.Tasks.Task AvaloniaRouter.Router.PreloadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public System.Threading.Tasks.Task AvaloniaRouter.Router.WaitForRouteCleanupAsync()
+public System.Threading.Tasks.Task AvaloniaRouter.SharedElementTransition.Start(Avalonia.Visual? from, Avalonia.Visual? to, bool forward, System.Threading.CancellationToken cancellationToken)
+public System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.RouteLinkState.NavigateAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.Router.BackAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.Router.ForwardAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.Router.GoAsync(int delta, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.Router.PushAsync(AvaloniaRouter.RouteLocation target, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.Router.ReplaceAsync(AvaloniaRouter.RouteLocation target, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public System.Threading.Tasks.ValueTask AvaloniaRouter.RouteCache.Clear()
+public System.Threading.Tasks.ValueTask AvaloniaRouter.RouteCache.PruneExpiredAsync()
+public System.Threading.Tasks.ValueTask AvaloniaRouter.RouteCache.Remove(string path)
+public System.Threading.Tasks.ValueTask AvaloniaRouter.Router.DisposeAsync()
+public System.TimeProvider AvaloniaRouter.RouterOptions.TimeProvider { get; set; }
+public System.TimeSpan AvaloniaRouter.SharedElementTransition.Duration { get; init; }
+public System.TimeSpan? AvaloniaRouter.RouteCacheRule.TimeToLive { get; init; }
+public System.Type AvaloniaRouter.RouteComponent.Type { get; }
+public System.Type? AvaloniaRouter.RouteAttribute.Parent { get; set; }
+public System.Type? AvaloniaRouter.RouteAttribute.View { get; set; }
+public System.Type? AvaloniaRouter.RouteAttribute.ViewModel { get; set; }
+public System.Type? AvaloniaRouter.RouteRecord.Component { get; set; }
+public System.Type? AvaloniaRouter.RouteRecord.ViewModel { get; set; }
+public System.Type? AvaloniaRouter.RouteRecordSnapshot.Component { get; }
+public System.Type? AvaloniaRouter.RouteRecordSnapshot.ViewModel { get; }
+public System.Windows.Input.ICommand AvaloniaRouter.RouteLinkState.NavigateCommand { get; }
+public System.Windows.Input.ICommand AvaloniaRouter.Router.BackCommand { get; }
+public System.Windows.Input.ICommand AvaloniaRouter.Router.ForwardCommand { get; }
+public System.Windows.Input.ICommand AvaloniaRouter.Router.PushCommand { get; }
+public T? AvaloniaRouter.RouteContext.GetMeta<T>(string name, T? fallback = default(T?))
+public T? AvaloniaRouter.RouteContext.GetParam<T>(string name, T? fallback = default(T?))
+public T? AvaloniaRouter.RouteContext.GetQuery<T>(string name, T? fallback = default(T?))
+public T? AvaloniaRouter.RouteContext.GetState<T>()
+public T? AvaloniaRouter.RouteEnterContext.Controller<T>(string outlet = "default") where T : class
+public T? AvaloniaRouter.RouteRef.GetMeta<T>(string name, T? fallback = default(T?))
+public T? AvaloniaRouter.RouteRef.GetParam<T>(string name, T? fallback = default(T?))
+public T? AvaloniaRouter.RouteRef.GetQuery<T>(string name, T? fallback = default(T?))
+public T? AvaloniaRouter.RouteRef.GetState<T>()
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Alias(params string[] paths)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.BeforeEnter(AvaloniaRouter.CancellableRouteGuard guard)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.BeforeEnter(AvaloniaRouter.RouteGuard guard)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.BeforeEnter(System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteContext, AvaloniaRouter.NavigationGuardResult> guard)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.BeforePageEnter(System.Func<AvaloniaRouter.RouteEnterContext, System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult>> guard)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Cache(AvaloniaRouter.RouteCacheRule rule)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Children(System.Action<AvaloniaRouter.RouteBuilder> configure)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Component<TView>() where TView : Avalonia.Controls.Control
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Component<TView>(System.Func<AvaloniaRouter.RouteFactoryContext, TView> factory, string outlet = "default") where TView : Avalonia.Controls.Control
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Component<TView>(System.Func<TView> factory, string outlet = "default") where TView : Avalonia.Controls.Control
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Component<TView>(TView instance, string outlet = "default") where TView : Avalonia.Controls.Control
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Component<TView>(string outlet = "default", object? key = null) where TView : Avalonia.Controls.Control
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Component<TView>(string outlet) where TView : Avalonia.Controls.Control
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.ComponentAsync<TView>(System.Func<AvaloniaRouter.RouteFactoryContext, System.Threading.Tasks.Task<TView>> factory, string outlet = "default") where TView : Avalonia.Controls.Control
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.ComponentModule<TModule>() where TModule : AvaloniaRouter.IRouteViewModule
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.ErrorView(System.Func<AvaloniaRouter.RouteLoadError, Avalonia.Controls.Control> factory)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.KeepAlive(AvaloniaRouter.CacheMode mode = AvaloniaRouter.CacheMode.ByRoute)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.KeepAlive(System.Func<AvaloniaRouter.RouteContext, string> key)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.KeyedComponent<TView>(object key, string outlet = "default") where TView : Avalonia.Controls.Control
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Lazy()
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.LeaveTransition(Avalonia.Animation.IPageTransition transition)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Meta(string key, object? value)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Name(string name)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Outlet(string name, System.Action<AvaloniaRouter.RouteRecordBuilder> configure)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Pending(System.Func<AvaloniaRouter.RouteContext, Avalonia.Controls.Control> factory)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Preload(string? path = null)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Redirect(AvaloniaRouter.RouteLocation target)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Redirect(System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteLocation> target)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Redirect(string target)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.RetryLoad(int retries, System.TimeSpan delay = default(System.TimeSpan), System.Func<System.Exception, bool>? shouldRetry = null)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Sensitive(bool enabled = true)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Strict(bool enabled = true)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Title(string title)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.Transition(Avalonia.Animation.IPageTransition transition)
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.View<TView>(string outlet) where TView : Avalonia.Controls.Control
+public TSelf AvaloniaRouter.RouteBuilderBase<TSelf>.View<TView>(string outlet, object? key) where TView : Avalonia.Controls.Control
+public bool AvaloniaRouter.DesktopNavigationOptions.RestoreFocus { get; init; }
+public bool AvaloniaRouter.DesktopNavigationOptions.RestoreScroll { get; init; }
+public bool AvaloniaRouter.DesktopNavigationOptions.Shortcuts { get; init; }
+public bool AvaloniaRouter.HistorySnapshot.Equals(AvaloniaRouter.HistorySnapshot? other)
+public bool AvaloniaRouter.HistoryStateCodec.Equals(AvaloniaRouter.HistoryStateCodec? other)
+public bool AvaloniaRouter.NavigationGuardResult.Allowed { get; init; }
+public bool AvaloniaRouter.NavigationGuardResult.Equals(AvaloniaRouter.NavigationGuardResult? other)
+public bool AvaloniaRouter.NavigationResult.Equals(AvaloniaRouter.NavigationResult? other)
+public bool AvaloniaRouter.NavigationResult.Succeeded { get; }
+public bool AvaloniaRouter.RouteBindingOptions.UseInitialValueOnConversionError { get; init; }
+public bool AvaloniaRouter.RouteCache.Contains(string path)
+public bool AvaloniaRouter.RouteCacheContext.Equals(AvaloniaRouter.RouteCacheContext? other)
+public bool AvaloniaRouter.RouteCacheEvent.Equals(AvaloniaRouter.RouteCacheEvent? other)
+public bool AvaloniaRouter.RouteCacheRule.Equals(AvaloniaRouter.RouteCacheRule? other)
+public bool AvaloniaRouter.RouteContext.IsReplace { get; }
+public bool AvaloniaRouter.RouteFactoryContext.Equals(AvaloniaRouter.RouteFactoryContext? other)
+public bool AvaloniaRouter.RouteInstance.Equals(AvaloniaRouter.RouteInstance other)
+public bool AvaloniaRouter.RouteInstance.OwnedByRouter { get; init; }
+public bool AvaloniaRouter.RouteLinkState.IsActive { get; }
+public bool AvaloniaRouter.RouteLinkState.IsExactActive { get; }
+public bool AvaloniaRouter.RouteLinkState.IsExactLocation { get; }
+public bool AvaloniaRouter.RouteLinkState.IsNavigating { get; }
+public bool AvaloniaRouter.RouteLoadError.Equals(AvaloniaRouter.RouteLoadError? other)
+public bool AvaloniaRouter.RouteLocation.Equals(AvaloniaRouter.RouteLocation? other)
+public bool AvaloniaRouter.RouteLocation.Force { get; init; }
+public bool AvaloniaRouter.RouteMeta.KeepAlive { get; set; }
+public bool AvaloniaRouter.RouteMetadata.KeepAlive { get; }
+public bool AvaloniaRouter.RouteTransitionContext.Equals(AvaloniaRouter.RouteTransitionContext? other)
+public bool AvaloniaRouter.Router.CanGoBack { get; }
+public bool AvaloniaRouter.Router.CanGoForward { get; }
+public bool AvaloniaRouter.Router.HasRoute(string name)
+public bool AvaloniaRouter.Router.IsBackNavigation { get; }
+public bool AvaloniaRouter.Router.IsNavigating { get; }
+public bool AvaloniaRouter.Router.RemoveRoute(string name)
+public bool AvaloniaRouter.RouterLink.IsActive { get; }
+public bool AvaloniaRouter.RouterLink.IsExactActive { get; }
+public bool AvaloniaRouter.RouterLink.IsExactLocation { get; }
+public bool AvaloniaRouter.RouterLink.IsNavigating { get; }
+public bool AvaloniaRouter.RouterLink.Replace { get; set; }
+public bool AvaloniaRouter.RouterOptions.Sensitive { get; set; }
+public bool AvaloniaRouter.RouterOptions.Strict { get; set; }
+public bool? AvaloniaRouter.RouteRecord.Sensitive { get; set; }
+public bool? AvaloniaRouter.RouteRecord.Strict { get; set; }
+public bool? AvaloniaRouter.RouteRecordSnapshot.Sensitive { get; }
+public bool? AvaloniaRouter.RouteRecordSnapshot.Strict { get; }
+public const string AvaloniaRouter.RouterDiagnostics.Name = "AvaloniaRouter"
+public event System.Action<AvaloniaRouter.RouteCacheEvent>? AvaloniaRouter.RouteCache.Changed
+public event System.Action<System.Exception>? AvaloniaRouter.Router.Error
+public event System.ComponentModel.PropertyChangedEventHandler? AvaloniaRouter.RouteLinkState.PropertyChanged
+public event System.ComponentModel.PropertyChangedEventHandler? AvaloniaRouter.RouteRef.PropertyChanged
+public event System.ComponentModel.PropertyChangedEventHandler? AvaloniaRouter.RouteViewContext.PropertyChanged
+public event System.ComponentModel.PropertyChangedEventHandler? AvaloniaRouter.Router.PropertyChanged
+public int AvaloniaRouter.HistorySnapshot.Index { get; init; }
+public int AvaloniaRouter.MemoryHistory.Count { get; }
+public int AvaloniaRouter.MemoryHistory.Index { get; }
+public int AvaloniaRouter.RouteCache.Count { get; }
+public int AvaloniaRouter.RouteTransitionContext.Depth { get; init; }
+public int AvaloniaRouter.RouteViewContext.Depth { get; }
+public int AvaloniaRouter.Router.RoutesVersion { get; }
+public int AvaloniaRouter.RouterOptions.CacheCapacity { get; set; }
+public int? AvaloniaRouter.RouteCacheRule.Quota { get; init; }
+public int? AvaloniaRouter.RouteContext.HistoryDelta { get; }
+public long AvaloniaRouter.RouteCache.Hits { get; }
+public long AvaloniaRouter.RouteCache.Misses { get; }
+public object AvaloniaRouter.RouteInstance.Instance { get; init; }
+public object AvaloniaRouter.RouteMetaAttribute.Value { get; }
+public object? AvaloniaRouter.RouteComponent.Key { get; }
+public object? AvaloniaRouter.RouteContext.State { get; }
+public object? AvaloniaRouter.RouteLocation.State { get; init; }
+public object? AvaloniaRouter.RouteRecord.ComponentKey { get; set; }
+public object? AvaloniaRouter.RouteRecord.ControllerKey { get; set; }
+public object? AvaloniaRouter.RouteRecordSnapshot.ComponentKey { get; }
+public object? AvaloniaRouter.RouteRecordSnapshot.ControllerKey { get; }
+public object? AvaloniaRouter.RouteRef.State { get; }
+public object? AvaloniaRouter.RouterLink.To { get; set; }
+public override bool AvaloniaRouter.HistorySnapshot.Equals(object? obj)
+public override bool AvaloniaRouter.HistoryStateCodec.Equals(object? obj)
+public override bool AvaloniaRouter.NavigationGuardResult.Equals(object? obj)
+public override bool AvaloniaRouter.NavigationResult.Equals(object? obj)
+public override bool AvaloniaRouter.RouteCacheContext.Equals(object? obj)
+public override bool AvaloniaRouter.RouteCacheEvent.Equals(object? obj)
+public override bool AvaloniaRouter.RouteCacheRule.Equals(object? obj)
+public override bool AvaloniaRouter.RouteFactoryContext.Equals(object? obj)
+public override bool AvaloniaRouter.RouteInstance.Equals(object obj)
+public override bool AvaloniaRouter.RouteLoadError.Equals(object? obj)
+public override bool AvaloniaRouter.RouteLocation.Equals(object? obj)
+public override bool AvaloniaRouter.RouteTransitionContext.Equals(object? obj)
+public override int AvaloniaRouter.HistorySnapshot.GetHashCode()
+public override int AvaloniaRouter.HistoryStateCodec.GetHashCode()
+public override int AvaloniaRouter.NavigationGuardResult.GetHashCode()
+public override int AvaloniaRouter.NavigationResult.GetHashCode()
+public override int AvaloniaRouter.RouteCacheContext.GetHashCode()
+public override int AvaloniaRouter.RouteCacheEvent.GetHashCode()
+public override int AvaloniaRouter.RouteCacheRule.GetHashCode()
+public override int AvaloniaRouter.RouteFactoryContext.GetHashCode()
+public override int AvaloniaRouter.RouteInstance.GetHashCode()
+public override int AvaloniaRouter.RouteLoadError.GetHashCode()
+public override int AvaloniaRouter.RouteLocation.GetHashCode()
+public override int AvaloniaRouter.RouteTransitionContext.GetHashCode()
+public override string AvaloniaRouter.HistorySnapshot.ToString()
+public override string AvaloniaRouter.HistoryStateCodec.ToString()
+public override string AvaloniaRouter.NavigationGuardResult.ToString()
+public override string AvaloniaRouter.NavigationResult.ToString()
+public override string AvaloniaRouter.RouteCacheContext.ToString()
+public override string AvaloniaRouter.RouteCacheEvent.ToString()
+public override string AvaloniaRouter.RouteCacheRule.ToString()
+public override string AvaloniaRouter.RouteFactoryContext.ToString()
+public override string AvaloniaRouter.RouteInstance.ToString()
+public override string AvaloniaRouter.RouteLoadError.ToString()
+public override string AvaloniaRouter.RouteLocation.ToString()
+public override string AvaloniaRouter.RouteTransitionContext.ToString()
+public required string AvaloniaRouter.RouteRecord.Path { get; init; }
+public required string AvaloniaRouter.SharedElementTransition.ElementName { get; init; }
+public static AvaloniaRouter.HistorySnapshot AvaloniaRouter.HistoryPersistence.Capture(this AvaloniaRouter.IRouterHistory history, AvaloniaRouter.HistoryStateCodec? codec = null)
+public static AvaloniaRouter.HistoryStateCodec AvaloniaRouter.HistoryStateCodec.Json<T>(System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> type)
+public static AvaloniaRouter.IRouter AvaloniaRouter.RouterHooks.UseRouter()
+public static AvaloniaRouter.IRouter AvaloniaRouter.RouterHooks.UseRouter(this Avalonia.StyledElement element)
+public static AvaloniaRouter.IRouter? AvaloniaRouter.Router.GetInstance(Avalonia.StyledElement element)
+public static AvaloniaRouter.MemoryHistory AvaloniaRouter.MemoryHistory.Restore(AvaloniaRouter.HistorySnapshot snapshot)
+public static AvaloniaRouter.MemoryHistory AvaloniaRouter.MemoryHistory.Restore(AvaloniaRouter.HistorySnapshot snapshot, AvaloniaRouter.HistoryStateCodec? codec)
+public static AvaloniaRouter.NavigationGuardResult AvaloniaRouter.NavigationGuard.Allow()
+public static AvaloniaRouter.NavigationGuardResult AvaloniaRouter.NavigationGuard.Cancel()
+public static AvaloniaRouter.NavigationGuardResult AvaloniaRouter.NavigationGuard.Redirect(AvaloniaRouter.RouteLocation target)
+public static AvaloniaRouter.RouteComponent.implicit operator AvaloniaRouter.RouteComponent(System.Type type)
+public static AvaloniaRouter.RouteContext AvaloniaRouter.NavigationExtensions.Resolve<T>(this AvaloniaRouter.IRouteNavigator router, T target)
+public static AvaloniaRouter.RouteLinkState AvaloniaRouter.RouterHooks.UseLink(AvaloniaRouter.RouteLocation target, bool replace = false)
+public static AvaloniaRouter.RouteLinkState AvaloniaRouter.RouterHooks.UseLink(this AvaloniaRouter.IRouter router, AvaloniaRouter.RouteLocation target, System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteContext, bool> activeRule, bool replace = false)
+public static AvaloniaRouter.RouteLinkState AvaloniaRouter.RouterHooks.UseLink(this AvaloniaRouter.IRouter router, AvaloniaRouter.RouteLocation target, bool replace = false)
+public static AvaloniaRouter.RouteLocation.implicit operator AvaloniaRouter.RouteLocation(string path)
+public static AvaloniaRouter.RouteLocation[] AvaloniaRouter.HistoryPersistence.Entries(this AvaloniaRouter.HistorySnapshot snapshot, AvaloniaRouter.HistoryStateCodec? codec = null)
+public static AvaloniaRouter.RouteRef AvaloniaRouter.RouterHooks.UseRoute()
+public static AvaloniaRouter.RouteRef AvaloniaRouter.RouterHooks.UseRoute(this Avalonia.StyledElement element)
+public static AvaloniaRouter.RouteRef AvaloniaRouter.RouterHooks.UseRoute(this AvaloniaRouter.IRouter router)
+public static AvaloniaRouter.Router AvaloniaRouter.Router.Create(AvaloniaRouter.RouterOptions options)
+public static AvaloniaRouter.Router AvaloniaRouter.Router.Create(System.Action<AvaloniaRouter.RouteBuilder> configure)
+public static System.Collections.Generic.Dictionary<string, string[]> AvaloniaRouter.RouteQueryCodec.Parse(string text)
+public static System.IAsyncDisposable AvaloniaRouter.HistoryPersistence.AutoSaveHistory(this AvaloniaRouter.IRouter router, System.Func<AvaloniaRouter.HistorySnapshot, System.Threading.Tasks.Task> write, AvaloniaRouter.HistoryStateCodec? codec = null)
+public static System.IDisposable AvaloniaRouter.DesktopNavigation.InstallDesktop(this AvaloniaRouter.IRouter router, Avalonia.Controls.Control root, AvaloniaRouter.DesktopNavigationOptions? options = null)
+public static System.IDisposable AvaloniaRouter.NavigationExtensions.AddRoute(this AvaloniaRouter.IRouteTable router, System.Action<AvaloniaRouter.RouteBuilder> configure)
+public static System.IDisposable AvaloniaRouter.NavigationExtensions.AddRoute(this AvaloniaRouter.IRouteTable router, string? parentName, System.Action<AvaloniaRouter.RouteBuilder> configure)
+public static System.IDisposable AvaloniaRouter.NavigationExtensions.BeforeEach(this AvaloniaRouter.IRouteGuards router, System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteContext, AvaloniaRouter.NavigationGuardResult> guard)
+public static System.IDisposable AvaloniaRouter.NavigationExtensions.BeforeResolve(this AvaloniaRouter.IRouteGuards router, System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteContext, AvaloniaRouter.NavigationGuardResult> guard)
+public static System.IDisposable AvaloniaRouter.RouterHooks.OnBeforeRouteLeave(AvaloniaRouter.CancellableRouteGuard guard)
+public static System.IDisposable AvaloniaRouter.RouterHooks.OnBeforeRouteLeave(AvaloniaRouter.RouteGuard guard)
+public static System.IDisposable AvaloniaRouter.RouterHooks.OnBeforeRouteLeave(System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteContext, AvaloniaRouter.NavigationGuardResult> guard)
+public static System.IDisposable AvaloniaRouter.RouterHooks.OnBeforeRouteUpdate(AvaloniaRouter.CancellableRouteGuard guard)
+public static System.IDisposable AvaloniaRouter.RouterHooks.OnBeforeRouteUpdate(AvaloniaRouter.RouteGuard guard)
+public static System.IDisposable AvaloniaRouter.RouterHooks.OnBeforeRouteUpdate(System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteContext, AvaloniaRouter.NavigationGuardResult> guard)
+public static System.Threading.Tasks.Task AvaloniaRouter.HistoryPersistence.SaveAsync(this AvaloniaRouter.HistorySnapshot snapshot, System.IO.Stream output, System.Threading.CancellationToken token = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task AvaloniaRouter.NavigationExtensions.ClearRoutesAsync(this AvaloniaRouter.IRouteTable router)
+public static System.Threading.Tasks.Task<AvaloniaRouter.HistorySnapshot> AvaloniaRouter.HistoryPersistence.LoadAsync(System.IO.Stream input, System.Threading.CancellationToken token = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.MemoryHistory> AvaloniaRouter.MemoryHistory.LoadAsync(System.IO.Stream input, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.HistoryPersistence.ResumeAsync(this AvaloniaRouter.IRouter router, AvaloniaRouter.RouteLocation home, System.Threading.CancellationToken token = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.NavigationExtensions.Back(this AvaloniaRouter.IRouteNavigator router, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.NavigationExtensions.Forward(this AvaloniaRouter.IRouteNavigator router, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.NavigationExtensions.Go(this AvaloniaRouter.IRouteNavigator router, int delta, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.NavigationExtensions.Push<T>(this AvaloniaRouter.IRouteNavigator router, T target, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.NavigationExtensions.PushAsync<T>(this AvaloniaRouter.IRouteNavigator router, T target, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.NavigationExtensions.PushNamedAsync<TParams, TQuery>(this AvaloniaRouter.IRouteNavigator router, string name, TParams parameters, TQuery query, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.NavigationExtensions.PushNamedAsync<TParams>(this AvaloniaRouter.IRouteNavigator router, string name, TParams parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.NavigationExtensions.Replace<T>(this AvaloniaRouter.IRouteNavigator router, T target, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult> AvaloniaRouter.NavigationExtensions.ReplaceAsync<T>(this AvaloniaRouter.IRouteNavigator router, T target, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.Router> AvaloniaRouter.Router.CreateAsync(AvaloniaRouter.RouterOptions options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<AvaloniaRouter.Router> AvaloniaRouter.Router.CreateAsync(System.Action<AvaloniaRouter.RouteBuilder> configure, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+public static System.Threading.Tasks.Task<System.IDisposable> AvaloniaRouter.NavigationExtensions.AddRouteAsync(this AvaloniaRouter.IRouteTable router, AvaloniaRouter.RouteRecord record)
+public static System.Threading.Tasks.Task<System.IDisposable> AvaloniaRouter.NavigationExtensions.AddRouteAsync(this AvaloniaRouter.IRouteTable router, System.Action<AvaloniaRouter.RouteBuilder> configure)
+public static System.Threading.Tasks.Task<System.IDisposable> AvaloniaRouter.NavigationExtensions.AddRouteAsync(this AvaloniaRouter.IRouteTable router, string parentName, AvaloniaRouter.RouteRecord record)
+public static System.Threading.Tasks.Task<System.IDisposable> AvaloniaRouter.NavigationExtensions.AddRouteAsync(this AvaloniaRouter.IRouteTable router, string? parentName, System.Action<AvaloniaRouter.RouteBuilder> configure)
+public static System.Threading.Tasks.Task<System.IDisposable> AvaloniaRouter.NavigationExtensions.AddRoutesAsync(this AvaloniaRouter.IRouteTable router, System.Collections.Generic.IEnumerable<AvaloniaRouter.RouteRecord> records, string? parentName = null)
+public static System.Threading.Tasks.Task<bool> AvaloniaRouter.NavigationExtensions.RemoveRouteAsync(this AvaloniaRouter.IRouteTable router, string name)
+public static bool AvaloniaRouter.HistorySnapshot.operator !=(AvaloniaRouter.HistorySnapshot? left, AvaloniaRouter.HistorySnapshot? right)
+public static bool AvaloniaRouter.HistorySnapshot.operator ==(AvaloniaRouter.HistorySnapshot? left, AvaloniaRouter.HistorySnapshot? right)
+public static bool AvaloniaRouter.HistoryStateCodec.operator !=(AvaloniaRouter.HistoryStateCodec? left, AvaloniaRouter.HistoryStateCodec? right)
+public static bool AvaloniaRouter.HistoryStateCodec.operator ==(AvaloniaRouter.HistoryStateCodec? left, AvaloniaRouter.HistoryStateCodec? right)
+public static bool AvaloniaRouter.NavigationGuardResult.operator !=(AvaloniaRouter.NavigationGuardResult? left, AvaloniaRouter.NavigationGuardResult? right)
+public static bool AvaloniaRouter.NavigationGuardResult.operator ==(AvaloniaRouter.NavigationGuardResult? left, AvaloniaRouter.NavigationGuardResult? right)
+public static bool AvaloniaRouter.NavigationResult.operator !=(AvaloniaRouter.NavigationResult? left, AvaloniaRouter.NavigationResult? right)
+public static bool AvaloniaRouter.NavigationResult.operator ==(AvaloniaRouter.NavigationResult? left, AvaloniaRouter.NavigationResult? right)
+public static bool AvaloniaRouter.RouteCacheContext.operator !=(AvaloniaRouter.RouteCacheContext? left, AvaloniaRouter.RouteCacheContext? right)
+public static bool AvaloniaRouter.RouteCacheContext.operator ==(AvaloniaRouter.RouteCacheContext? left, AvaloniaRouter.RouteCacheContext? right)
+public static bool AvaloniaRouter.RouteCacheEvent.operator !=(AvaloniaRouter.RouteCacheEvent? left, AvaloniaRouter.RouteCacheEvent? right)
+public static bool AvaloniaRouter.RouteCacheEvent.operator ==(AvaloniaRouter.RouteCacheEvent? left, AvaloniaRouter.RouteCacheEvent? right)
+public static bool AvaloniaRouter.RouteCacheRule.operator !=(AvaloniaRouter.RouteCacheRule? left, AvaloniaRouter.RouteCacheRule? right)
+public static bool AvaloniaRouter.RouteCacheRule.operator ==(AvaloniaRouter.RouteCacheRule? left, AvaloniaRouter.RouteCacheRule? right)
+public static bool AvaloniaRouter.RouteFactoryContext.operator !=(AvaloniaRouter.RouteFactoryContext? left, AvaloniaRouter.RouteFactoryContext? right)
+public static bool AvaloniaRouter.RouteFactoryContext.operator ==(AvaloniaRouter.RouteFactoryContext? left, AvaloniaRouter.RouteFactoryContext? right)
+public static bool AvaloniaRouter.RouteInstance.operator !=(AvaloniaRouter.RouteInstance left, AvaloniaRouter.RouteInstance right)
+public static bool AvaloniaRouter.RouteInstance.operator ==(AvaloniaRouter.RouteInstance left, AvaloniaRouter.RouteInstance right)
+public static bool AvaloniaRouter.RouteLoadError.operator !=(AvaloniaRouter.RouteLoadError? left, AvaloniaRouter.RouteLoadError? right)
+public static bool AvaloniaRouter.RouteLoadError.operator ==(AvaloniaRouter.RouteLoadError? left, AvaloniaRouter.RouteLoadError? right)
+public static bool AvaloniaRouter.RouteLocation.operator !=(AvaloniaRouter.RouteLocation? left, AvaloniaRouter.RouteLocation? right)
+public static bool AvaloniaRouter.RouteLocation.operator ==(AvaloniaRouter.RouteLocation? left, AvaloniaRouter.RouteLocation? right)
+public static bool AvaloniaRouter.RouteTransitionContext.operator !=(AvaloniaRouter.RouteTransitionContext? left, AvaloniaRouter.RouteTransitionContext? right)
+public static bool AvaloniaRouter.RouteTransitionContext.operator ==(AvaloniaRouter.RouteTransitionContext? left, AvaloniaRouter.RouteTransitionContext? right)
+public static object? AvaloniaRouter.Router.GetTo(Avalonia.Controls.Control control)
+public static readonly Avalonia.AttachedProperty<AvaloniaRouter.IRouter?> AvaloniaRouter.Router.InstanceProperty
+public static readonly Avalonia.AttachedProperty<object?> AvaloniaRouter.Router.ToProperty
+public static readonly Avalonia.DirectProperty<AvaloniaRouter.RouterLink, bool> AvaloniaRouter.RouterLink.IsActiveProperty
+public static readonly Avalonia.DirectProperty<AvaloniaRouter.RouterLink, bool> AvaloniaRouter.RouterLink.IsExactActiveProperty
+public static readonly Avalonia.DirectProperty<AvaloniaRouter.RouterLink, bool> AvaloniaRouter.RouterLink.IsExactLocationProperty
+public static readonly Avalonia.DirectProperty<AvaloniaRouter.RouterLink, bool> AvaloniaRouter.RouterLink.IsNavigatingProperty
+public static readonly Avalonia.StyledProperty<System.Func<AvaloniaRouter.RouteContext, AvaloniaRouter.RouteContext, bool>?> AvaloniaRouter.RouterLink.ActiveRuleProperty
+public static readonly Avalonia.StyledProperty<bool> AvaloniaRouter.RouterLink.ReplaceProperty
+public static readonly Avalonia.StyledProperty<object?> AvaloniaRouter.RouterLink.ToProperty
+public static readonly Avalonia.StyledProperty<string> AvaloniaRouter.RouterView.OutletProperty
+public static readonly Avalonia.StyledProperty<string?> AvaloniaRouter.RouterLink.ActiveClassProperty
+public static readonly Avalonia.StyledProperty<string?> AvaloniaRouter.RouterLink.ExactActiveClassProperty
+public static string AvaloniaRouter.RouteQueryCodec.Stringify(System.Collections.Generic.IReadOnlyDictionary<string, string[]> query)
+public static void AvaloniaRouter.NavigationExtensions.RegisterRouteValues<T>(T sample)
+public static void AvaloniaRouter.Router.SetInstance(Avalonia.StyledElement element, AvaloniaRouter.IRouter? value)
+public static void AvaloniaRouter.Router.SetTo(Avalonia.Controls.Control control, object? value)
+public string AvaloniaRouter.RouteAttribute.Path { get; }
+public string AvaloniaRouter.RouteCacheContext.Path { get; init; }
+public string AvaloniaRouter.RouteCacheEvent.Path { get; init; }
+public string AvaloniaRouter.RouteContext.FullPath { get; }
+public string AvaloniaRouter.RouteContext.Hash { get; }
+public string AvaloniaRouter.RouteContext.Path { get; }
+public string AvaloniaRouter.RouteMetaAttribute.Key { get; }
+public string AvaloniaRouter.RouteRecordSnapshot.Path { get; }
+public string AvaloniaRouter.RouteRef.FullPath { get; }
+public string AvaloniaRouter.RouteRef.Hash { get; }
+public string AvaloniaRouter.RouteRef.Path { get; }
+public string AvaloniaRouter.RouteTransitionContext.Outlet { get; init; }
+public string AvaloniaRouter.RouteViewContext.Outlet { get; }
+public string AvaloniaRouter.RouterView.Outlet { get; set; }
+public string? AvaloniaRouter.RouteAttribute.ComponentKey { get; set; }
+public string? AvaloniaRouter.RouteAttribute.ControllerKey { get; set; }
+public string? AvaloniaRouter.RouteAttribute.Name { get; set; }
+public string? AvaloniaRouter.RouteAttribute.PreloadPath { get; set; }
+public string? AvaloniaRouter.RouteCacheContext.Name { get; init; }
+public string? AvaloniaRouter.RouteCacheEvent.Name { get; init; }
+public string? AvaloniaRouter.RouteContext.Name { get; }
+public string? AvaloniaRouter.RouteLocation.Hash { get; init; }
+public string? AvaloniaRouter.RouteLocation.Name { get; init; }
+public string? AvaloniaRouter.RouteLocation.Path { get; init; }
+public string? AvaloniaRouter.RouteMeta.Title { get; set; }
+public string? AvaloniaRouter.RouteMetadata.Title { get; }
+public string? AvaloniaRouter.RouteParamAttribute.Name { get; }
+public string? AvaloniaRouter.RouteQueryAttribute.Name { get; }
+public string? AvaloniaRouter.RouteRecord.Name { get; set; }
+public string? AvaloniaRouter.RouteRecord.PreloadPath { get; set; }
+public string? AvaloniaRouter.RouteRecord.Redirect { get; set; }
+public string? AvaloniaRouter.RouteRecordSnapshot.Name { get; }
+public string? AvaloniaRouter.RouteRecordSnapshot.PreloadPath { get; }
+public string? AvaloniaRouter.RouteRecordSnapshot.Redirect { get; }
+public string? AvaloniaRouter.RouteRef.Name { get; }
+public string? AvaloniaRouter.RouterLink.ActiveClass { get; set; }
+public string? AvaloniaRouter.RouterLink.ExactActiveClass { get; set; }
+public string?[]? AvaloniaRouter.HistorySnapshot.States { get; init; }
+public string[] AvaloniaRouter.HistorySnapshot.Paths { get; init; }
+public string[] AvaloniaRouter.RouteContext.GetParams(string name)
+public string[] AvaloniaRouter.RouteContext.GetQueries(string name)
+public string[] AvaloniaRouter.RouteRecord.Alias { get; set; }
+public string[] AvaloniaRouter.RouteRef.GetParams(string name)
+public string[] AvaloniaRouter.RouteRef.GetQueries(string name)
+public virtual System.IAsyncResult AvaloniaRouter.CancellableRouteGuard.BeginInvoke(AvaloniaRouter.RouteContext to, AvaloniaRouter.RouteContext from, System.Threading.CancellationToken cancellationToken, System.AsyncCallback callback, object @object)
+public virtual System.IAsyncResult AvaloniaRouter.RouteGuard.BeginInvoke(AvaloniaRouter.RouteContext to, AvaloniaRouter.RouteContext from, System.AsyncCallback callback, object @object)
+public virtual System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult> AvaloniaRouter.CancellableRouteGuard.EndInvoke(System.IAsyncResult result)
+public virtual System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult> AvaloniaRouter.CancellableRouteGuard.Invoke(AvaloniaRouter.RouteContext to, AvaloniaRouter.RouteContext from, System.Threading.CancellationToken cancellationToken)
+public virtual System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult> AvaloniaRouter.RouteGuard.EndInvoke(System.IAsyncResult result)
+public virtual System.Threading.Tasks.Task<AvaloniaRouter.NavigationGuardResult> AvaloniaRouter.RouteGuard.Invoke(AvaloniaRouter.RouteContext to, AvaloniaRouter.RouteContext from)
+public void AvaloniaRouter.HistorySnapshot.Deconstruct(out int Index, out string[] Paths)
+public void AvaloniaRouter.HistoryStateCodec.Deconstruct(out System.Func<object, string> Encode, out System.Func<string, object?> Decode)
+public void AvaloniaRouter.MemoryHistory.Commit(AvaloniaRouter.RouteContext route, bool replace, int? delta)
+public void AvaloniaRouter.NavigationGuardResult.Deconstruct(out bool Allowed, out AvaloniaRouter.RouteLocation? RedirectTo)
+public void AvaloniaRouter.NavigationResult.Deconstruct(out AvaloniaRouter.NavigationStatus Status, out AvaloniaRouter.RouteContext Route, out System.Exception? Error)
+public void AvaloniaRouter.RouteCacheContext.Deconstruct(out string Path, out string? Name, out AvaloniaRouter.RouteMetadata Meta)
+public void AvaloniaRouter.RouteCacheEvent.Deconstruct(out AvaloniaRouter.RouteCacheEventKind Kind, out string? Name, out string Path)
+public void AvaloniaRouter.RouteCacheRule.Deconstruct(out System.TimeSpan? TimeToLive, out int? Quota, out AvaloniaRouter.CacheMode? Mode)
+public void AvaloniaRouter.RouteFactoryContext.Deconstruct(out AvaloniaRouter.IRouter Router, out AvaloniaRouter.RouteContext Route, out AvaloniaRouter.IRouteComponentFactory ComponentFactory, out System.Threading.CancellationToken CancellationToken)
+public void AvaloniaRouter.RouteGuardCollection.Add(AvaloniaRouter.RouteGuard guard)
+public void AvaloniaRouter.RouteInstance.Deconstruct(out object Instance, out bool OwnedByRouter)
+public void AvaloniaRouter.RouteLinkState.Dispose()
+public void AvaloniaRouter.RouteLoadError.Deconstruct(out AvaloniaRouter.RouteContext Route, out System.Exception Error, out System.Func<System.Threading.Tasks.Task<AvaloniaRouter.NavigationResult>> RetryAsync)
+public void AvaloniaRouter.RouteTransitionContext.Deconstruct(out AvaloniaRouter.RouteContext From, out AvaloniaRouter.RouteContext To, out int Depth, out string Outlet)
+public void AvaloniaRouter.Router.ClearRoutes()
+public void AvaloniaRouter.Router.Install(Avalonia.StyledElement root)
+readonly struct AvaloniaRouter.RouteInstance : System.ValueType + System.IEquatable<AvaloniaRouter.RouteInstance>
+record AvaloniaRouter.HistorySnapshot : object + System.IEquatable<AvaloniaRouter.HistorySnapshot>
+record AvaloniaRouter.HistoryStateCodec : object + System.IEquatable<AvaloniaRouter.HistoryStateCodec>
+record AvaloniaRouter.NavigationGuardResult : object + System.IEquatable<AvaloniaRouter.NavigationGuardResult>
+record AvaloniaRouter.NavigationResult : object + System.IEquatable<AvaloniaRouter.NavigationResult>
+record AvaloniaRouter.RouteCacheContext : object + System.IEquatable<AvaloniaRouter.RouteCacheContext>
+record AvaloniaRouter.RouteCacheEvent : object + System.IEquatable<AvaloniaRouter.RouteCacheEvent>
+record AvaloniaRouter.RouteCacheRule : object + System.IEquatable<AvaloniaRouter.RouteCacheRule>
+record AvaloniaRouter.RouteFactoryContext : object + System.IEquatable<AvaloniaRouter.RouteFactoryContext>
+record AvaloniaRouter.RouteLoadError : object + System.IEquatable<AvaloniaRouter.RouteLoadError>
+record AvaloniaRouter.RouteLocation : object + System.IEquatable<AvaloniaRouter.RouteLocation>
+record AvaloniaRouter.RouteTransitionContext : object + System.IEquatable<AvaloniaRouter.RouteTransitionContext>
+void AvaloniaRouter.IRouteActivated.OnRouteActivated(AvaloniaRouter.RouteContext route)
+void AvaloniaRouter.IRouteDeactivated.OnRouteDeactivated(AvaloniaRouter.RouteContext route)
+void AvaloniaRouter.IRouteEnter.OnRouteEnter(AvaloniaRouter.RouteContext route)
+void AvaloniaRouter.IRouteLeave.OnRouteLeave(AvaloniaRouter.RouteContext route)
+void AvaloniaRouter.IRouteTable.ClearRoutes()
+void AvaloniaRouter.IRouteUpdate.OnRouteUpdate(AvaloniaRouter.RouteContext route)
+void AvaloniaRouter.IRouter.Install(Avalonia.StyledElement root)
+void AvaloniaRouter.IRouterHistory.Commit(AvaloniaRouter.RouteContext route, bool replace, int? delta)

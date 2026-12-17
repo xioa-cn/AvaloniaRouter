@@ -10,6 +10,13 @@
 | AvaloniaRouter.Demo | .NET 8 至 11 的离线中文文档与交互示例，每个页面对应独立的 .axaml 和 .axaml.cs |
 | AvaloniaRouter.Tests | xUnit 和 Avalonia.Headless 测试 |
 
+## 桌面集成与工程验证
+
+- [滚动、焦点、标题和快捷键](docs/navigation.md) 与 [独立窗口、区域和页面作用域](docs/di.md)
+- [异步组件、失败重试和进入实例](docs/loading.md) 与 [缓存配额、过期和统计](docs/cache.md)
+- [持久化业务状态](docs/history.md)、[转场与共享元素](docs/render.md)、[诊断与指标](docs/trace.md)
+- [构建、四框架测试、API 基线、性能测试和打包](docs/aot.md)
+
 ## 从哪里开始
 
 - 第一次接入，跟着 [快速开始](docs/start.md) 写出可以前进、后退的双页窗口。

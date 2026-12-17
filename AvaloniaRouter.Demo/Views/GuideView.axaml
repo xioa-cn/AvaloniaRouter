@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             xmlns:m="using:AvaloniaRouter.Demo.Models"
+             xmlns:r="using:AvaloniaRouter"
+             xmlns:local="using:AvaloniaRouter.Demo.Views"
+             x:Class="AvaloniaRouter.Demo.Views.GuideView" x:DataType="vm:GuideViewModel">
+    <UserControl.Styles>
+        <Style Selector="SelectableTextBlock.prose">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="LineHeight" Value="26"/>
+            <Setter Property="Foreground" Value="#37465F"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="SelectableTextBlock.cell">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="LineHeight" Value="22"/>
+            <Setter Property="Margin" Value="12,9"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="#37465F"/>
+        </Style>
+    </UserControl.Styles>
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="{x:Type m:Paragraph}" x:DataType="m:Paragraph">
+            <local:GuideText Classes="prose" Source="{Binding Text}" Margin="0,0,0,14"/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type m:Heading}" x:DataType="m:Heading">
+            <TextBlock Classes="section" Text="{Binding Text}" TextWrapping="Wrap" Margin="0,15,0,12"/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type m:CodeSample}" x:DataType="m:CodeSample">
+            <local:CodeBlock Margin="0,2,0,20"/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type m:GuideTable}" x:DataType="m:GuideTable">
+            <Border BorderBrush="#DFE4F0" BorderThickness="1" CornerRadius="8" Margin="0,2,0,20" ClipToBounds="True">
+                <StackPanel>
+                    <Border Background="#F3F5FA">
+                        <Grid ColumnDefinitions="1.1*,2*,Auto" Margin="0,10">
+                            <TextBlock Margin="12,0" Text="{Binding Header.First}" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Column="1" Margin="12,0" Text="{Binding Header.Second}" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Column="2" Margin="12,0" Text="{Binding Header.Third}" FontWeight="SemiBold" Width="204" IsVisible="{Binding HasThird}"/>
+                        </Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:TableRow">
+                                <Border BorderBrush="#E7EAF3" BorderThickness="0,1,0,0">
+                                    <Grid ColumnDefinitions="1.1*,2*,Auto">
+                                        <local:GuideText Classes="cell" Source="{Binding First}" FontWeight="SemiBold"/>
+                                        <local:GuideText Classes="cell" Grid.Column="1" Source="{Binding Second}"/>
+                                        <local:GuideText Classes="cell" Grid.Column="2" Width="204" Source="{Binding Third}" IsVisible="{Binding HasThird}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <ScrollViewer Classes="docs" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="4,6,2,20">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Margin="0,0,0,20">
+                <TextBlock Text="{Binding Chapter.Title}" FontSize="30" FontWeight="Bold" TextWrapping="Wrap"/>
+                <r:RouterLink Classes="soft" Grid.Column="1" IsVisible="{Binding Chapter.HasExample}" VerticalAlignment="Center"
+                              To="{Binding Chapter.Example}" Content="打开示例  ↗"/>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Blocks}"/>
+            <Border BorderBrush="#E5E8F1" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,20,0,0">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <r:RouterLink Classes="soft" To="{Binding Previous.Path}">
+                        <TextBlock Text="{Binding Previous.Title, StringFormat='←  {0}'}" TextWrapping="Wrap"/>
+                    </r:RouterLink>
+                    <r:RouterLink Classes="soft" Grid.Column="1" HorizontalAlignment="Right" IsVisible="{Binding HasNext}"
+                                  To="{Binding Next.Path}">
+                        <TextBlock Text="{Binding Next.Title, StringFormat='下一篇   {0}  →'}" TextWrapping="Wrap"/>
+                    </r:RouterLink>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

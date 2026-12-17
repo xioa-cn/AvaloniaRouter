@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaRouter.Demo.ViewModels"
+             xmlns:router="using:AvaloniaRouter"
+             x:Class="AvaloniaRouter.Demo.Views.GeneralView"
+             x:DataType="vm:MainViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="12">
+            <TextBlock FontWeight="SemiBold" FontSize="18" Text="访问设置" />
+            <TextBlock TextWrapping="Wrap" Text="点击权限管理，观察窗口底部的守卫执行顺序。" />
+            <CheckBox IsChecked="{Binding AllowAdmin}" Content="允许访问权限管理页面" />
+            <Separator Margin="0,4"/>
+            <TextBlock FontWeight="SemiBold" FontSize="18" Text="动态路由" />
+            <TextBlock TextWrapping="Wrap" Text="{Binding RouteSummary}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Command="{Binding ToggleShortcutCommand}" IsVisible="{Binding !HasShortcut}"
+                        Content="注册快捷地址" />
+                <Button Command="{Binding ToggleShortcutCommand}" IsVisible="{Binding HasShortcut}"
+                        Content="移除快捷地址" />
+                <router:RouterLink To="/quick-user" IsVisible="{Binding HasShortcut}" Content="访问快捷地址" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
