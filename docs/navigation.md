@@ -32,7 +32,7 @@ await router.Go(-2);     // 后退两步，回到 /home
 | 用户编号 42 | 路径参数 id | 决定资源地址，可参与按路径缓存 |
 | 筛选词、当前页码 | Query | 能从链接恢复，可出现多个同名值 |
 | 需要定位的区块 | Hash | 随地址保存，页面自行决定是否滚动 |
-| 发起方提供的内存对象 | State | 随当前内存历史项保留，导出历史时丢弃 |
+| 发起方提供的内存对象 | State | 随当前历史项保留，显式指定编码器后可以保存 |
 | 权限标记、标题 | 记录的 Meta | 由注册者指定，在匹配链上合并 |
 
 ```csharp
@@ -103,13 +103,13 @@ var desktop = router.InstallDesktop(this, new DesktopNavigationOptions {
 Closed += (_, _) => desktop.Dispose();
 ```
 
-示例需要 Avalonia.VisualTree 与 System.Linq。`InstallDesktop` 内部已经安装路由器。只需要向逻辑树下发实例时可以继续使用 Install。默认启用 Alt+←、Alt+→ 和鼠标前进后退键，只有来源控件属于本区域且历史允许移动时才接管事件。设置 Shortcuts 为 false 可交给应用自己的快捷键系统。标题使用 Meta.Title，未提供时恢复原值。WindowTitle 为 null 时不设置标题。
+示例需要 Avalonia.VisualTree 与 System.Linq。`InstallDesktop` 内部已经安装路由器。只需要向逻辑树下发实例时可以继续使用 Install。默认启用 Alt+←、Alt+→ 和鼠标前进后退键，只有来源控件属于本区域且历史允许移动时才接管事件。TextBox、NumericUpDown、AutoCompleteBox 及模板后代默认保留编辑快捷键。`KeyboardShortcuts` 和 `MouseShortcuts` 分别控制键盘与鼠标，`Shortcuts = false` 关闭全部。`ShortcutFilter = e => e.Source is Button` 只允许按钮上的快捷键，该委托会替代默认输入控件判断。标题使用 Meta.Title，未提供时恢复原值。WindowTitle 为 null 时不设置标题。
 
 ## 滚动、焦点和锚点
 
 将长列表放进 ScrollViewer，给可恢复焦点的输入框和锚点控件设置稳定且唯一的 x:Name。访问 `/report#Totals` 时，在当前页面查找名为 Totals 的已实例化控件，调用 BringIntoView。虚拟化列表尚未生成的项目需要业务代码先加载并调用 ScrollIntoView。
 
-进入新地址后等待 DispatcherPriority.Loaded 再操作控件。新页面用 DefaultFocus 选择默认元素，历史跳转优先恢复具名焦点。临近离开时记录滚动偏移，后退、前进依据历史槽位恢复，同一 URL 的两次访问可以保存不同位置。已有偏移优先于锚点。记录只活在本次桌面绑定内，不进 JSON。滚动容器按遍历次序和名称配对，动态布局可自定义 ScrollBehavior。
+进入新地址后等待 DispatcherPriority.Loaded 再操作控件。新页面用 DefaultFocus 选择默认元素，历史跳转优先恢复具名焦点。临近离开时记录滚动偏移，后退、前进依据历史槽位恢复，同一 URL 的两次访问可以保存不同位置。已有偏移优先于锚点。位置会跟随历史快照保存。加载后按区域、嵌套出口路径、控件类型、名称和同名序号配对。建议给滚动区域和焦点控件设置稳定的 x:Name。动态布局可自定义 ScrollBehavior。
 
 ```csharp
 var behavior = new DesktopNavigationOptions {
@@ -121,7 +121,7 @@ var behavior = new DesktopNavigationOptions {
 };
 ```
 
-ScrollBehavior 会替代默认的偏移恢复和锚点处理。RestoreScroll 为 false 时禁用整套滚动处理，RestoreFocus 为 false 时跳过历史焦点恢复。应用的菜单、侧栏和独立子路由不会作为主页面内容保存。Demo 主窗口使用这些行为，并保留原有 Ctrl+K 搜索快捷键。
+ScrollBehavior 会替代默认的偏移恢复和锚点处理。RestoreScroll 为 false 时禁用整套滚动处理，RestoreFocus 为 false 时跳过历史焦点恢复。绑定区域内的菜单、侧栏、嵌套及命名出口均可参与恢复。独立安装了其他路由器的区域和正在退场的旧页会跳过。Demo 主窗口使用这些行为，并保留原有 Ctrl+K 搜索快捷键。
 
 ## 普通按钮、相对地址和自定义激活
 

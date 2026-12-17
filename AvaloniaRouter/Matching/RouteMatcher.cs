@@ -9,6 +9,7 @@ internal sealed class RouteMatcher
     private readonly Dictionary<string, List<Pattern>> _byFirstSegment = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<Pattern> _dynamic = [];
     private readonly List<Pattern> _patterns = [];
+    private readonly Dictionary<RouteDefinition, Pattern> _indexes = [];
     private readonly List<Pattern> _primary = [];
     private readonly Dictionary<string,Pattern> _named = new(StringComparer.Ordinal);
 
@@ -81,27 +82,34 @@ internal sealed class RouteMatcher
     /// <param name="alias">当前分支是否来自别名。</param>
     /// <param name="ends">各级父路径在模板中的结束位置，按路径段计数。</param>
     /// <param name="previous">上一次发布的索引，仅在本轮构建时借用，不保留旧表。</param>
-    private void Add(RouteDefinition record, string parent, RouteDefinition[] ancestors, bool alias, int[] ends, RouteMatcher? previous)
+    /// <param name="parentPattern">默认子页继承父模板的尾斜杠及大小写规则。</param>
+    private void Add(RouteDefinition record, string parent, RouteDefinition[] ancestors, bool alias, int[] ends,
+        RouteMatcher? previous, Pattern? parentPattern = null)
     {
+        if (record.Children.Count(child => RoutePath.IsIndex(child.Path)) > 1)
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.DuplicateIndex, record.Path));
         for (int i = -1; i < record.Alias.Count; i++)
         {
             var path = i < 0 ? record.Path : record.Alias[i];
-            var full = path.StartsWith('/') ? path : parent + "/" + path;
+            bool index = ancestors.Length > 0 && RoutePath.IsIndex(path);
+            var full = RoutePath.Combine(parent, path);
             // 绝对子路由保留父级出口，但不向它的 URL 拼接父路径。
-            var boundaries = ends.Length != 0 && path.StartsWith('/') ? new int[ends.Length] : ends;
+            var boundaries = !index && ends.Length != 0 && path.StartsWith('/') ? new int[ends.Length] : ends;
             // 节点不能移动或修改，原节点与完整模板相同时可复用正则和参数布局。
             var key = (record, full);
             if (previous == null || !previous._compiled.TryGetValue(key, out var pattern) ||
                 !pattern.Ends.AsSpan(0, pattern.Ends.Length - 1).SequenceEqual(boundaries))
                 pattern = new Pattern(full, [.. ancestors, record], boundaries,
-                    record.Strict ?? _options.Strict, record.Sensitive ?? _options.Sensitive);
+                    record.Strict ?? (index ? parentPattern!.Strict : _options.Strict),
+                    record.Sensitive ?? (index ? parentPattern!.Sensitive : _options.Sensitive));
             _compiled[key] = pattern;
             _patterns.Add(pattern);
             bool isAlias = alias || path != record.Path;
             if (!isAlias) _primary.Add(pattern);
+            if (!isAlias && index) _indexes.Add(ancestors[^1], pattern);
             if (!isAlias && record.Name is { } name && !_named.TryAdd(name, pattern))
-                throw new ArgumentException($"路由名称“{name}”重复。");
-            foreach (var child in record.Children) Add(child, full.TrimEnd('/'), pattern.Chain, isAlias, pattern.Ends, previous);
+                throw new ArgumentException(RouterMessages.Format(RouterMessage.DuplicateName, name));
+            foreach (var child in record.Children) Add(child, full, pattern.Chain, isAlias, pattern.Ends, previous, pattern);
         }
     }
 
@@ -112,15 +120,18 @@ internal sealed class RouteMatcher
     {
         Pattern? named = null;
         var raw = target.Path ?? "";
-        if (target.Name is { } name)
+        // 历史地址保留别名、重复参数、查询和片段，用已保存的记录链限定候选，不重新填充路径模板。
+        if (!target.IsHistoryEntry && target.Name is { } name)
         {
-            if (!_named.TryGetValue(name, out named)) throw new KeyNotFoundException($"找不到名为“{name}”的路由。");
+            if (!_named.TryGetValue(name, out named)) throw new KeyNotFoundException(RouterMessages.Format(RouterMessage.UnknownName, name));
+            // 按名称进入父级也展开所有默认子页，但 Find 保留父记录身份，便于增删子路由。
+            while (_indexes.TryGetValue(named.Chain[^1], out var child)) named = child;
             raw = named.Build(target, current);
         }
 
         if (named == null && raw.Length == 0 && (target.Params.Count > 0 || target.ParamArrays.Count > 0)) {
             named = _primary.FirstOrDefault(p => p.Chain[^1] == current.Records.LastOrDefault())
-                ?? throw new KeyNotFoundException("当前没有可复用的路由。");
+                ?? throw new KeyNotFoundException(RouterMessages.Format(RouterMessage.MissingCurrent));
             raw = named.Build(target, current);
         }
 
@@ -140,6 +151,8 @@ internal sealed class RouteMatcher
 
         foreach (var pattern in Candidates(path, named))
         {
+            // 原命名记录被卸载或已不再匹配原地址时返回 NotFound，不能误入同路径的另一个页面。
+            if (target.IsHistoryEntry && !target.MatchesHistory(pattern.Chain)) continue;
             if (retain && pattern.Chain[^1] != current.Records[^1]) continue;
             var candidate = pattern.Strict || path.Length == 1 ? path : path.TrimEnd('/');
             if (pattern.Match(candidate, out var paths, out var repeated) is { } parameters) {
@@ -148,7 +161,7 @@ internal sealed class RouteMatcher
                     Array.AsReadOnly(pattern.Chain.Select(record => _snapshots[record]).ToArray()), _options.Binding);
             }
         }
-        throw new KeyNotFoundException($"没有匹配路径“{path}”的路由。");
+        throw new KeyNotFoundException(RouterMessages.Format(RouterMessage.UnknownPath, path));
     }
 
     /// <summary>按当前地址所在目录解析相对路径，保留编码的斜杠和末尾斜杠。</summary>
@@ -174,7 +187,7 @@ internal sealed class RouteMatcher
         var record = source.Records[^1];
         RouteLocation target;
         if (record.Policy.RedirectTo != null) target = record.Policy.RedirectTo(source)
-            ?? throw new InvalidOperationException("重定向函数不能返回 null。");
+            ?? throw new InvalidOperationException(RouterMessages.Format(RouterMessage.NullRedirect));
         else if (record.Policy.Redirect is { } text) {
             target = Regex.Replace(text, @":(\w+)", m => source.Params.ContainsKey(m.Groups[1].Value)
                 ? string.Join("/", source.GetParams(m.Groups[1].Value).Select(Uri.EscapeDataString)) : m.Value);
@@ -213,6 +226,7 @@ internal sealed class RouteMatcher
         public int[] Ends { get; }
         public string? FirstLiteral { get; }
         public bool Strict { get; }
+        public bool Sensitive { get; }
         private readonly bool _trailingSlash;
 
         /// <summary>按段建立正则与评分，使用受限匹配时间防止复杂约束长时间阻塞。</summary>
@@ -224,6 +238,7 @@ internal sealed class RouteMatcher
         public Pattern(string path, RouteDefinition[] chain, int[] parentEnds, bool strict, bool sensitive)
         {
             Strict = strict;
+            Sensitive = sensitive;
             _trailingSlash = strict && path.Length > 1 && path.EndsWith('/');
             Chain = chain;
             var expression = "^";
@@ -243,7 +258,7 @@ internal sealed class RouteMatcher
                 }
 
                 var m = Parameter.Match(part);
-                if (!m.Success) throw new ArgumentException($"无效的路由路径段“{part}”。");
+                if (!m.Success) throw new ArgumentException(RouterMessages.Format(RouterMessage.InvalidSegment, part));
                 var key = m.Groups[1].Value;
                 var constraint = m.Groups[2].Success ? m.Groups[2].Value : "[^/]+";
                 var mod = m.Groups[3].Value;
@@ -302,7 +317,7 @@ internal sealed class RouteMatcher
                 bool optional = modifier is "?" or "*";
                 string[] parts;
                 if (target.ParamArrays.TryGetValue(key, out var items)) {
-                    if (!repeated) throw new ArgumentException($"参数 {key} 不是重复参数。");
+                    if (!repeated) throw new ArgumentException(RouterMessages.Format(RouterMessage.UnexpectedArray, key));
                     parts = items;
                 }
                 else if (target.Params.TryGetValue(key, out var value))
@@ -311,7 +326,7 @@ internal sealed class RouteMatcher
                     parts = repeated ? current.GetParams(key) :
                         current.Params.TryGetValue(key, out var scalar) ? [scalar] : [];
                 else parts = [];
-                if (parts.Length == 0 && !optional) throw new ArgumentException($"缺少路径参数 {key}。");
+                if (parts.Length == 0 && !optional) throw new ArgumentException(RouterMessages.Format(RouterMessage.MissingParameter, key));
                 result.AddRange(parts.Select(Uri.EscapeDataString));
             }
             return "/" + string.Join("/", result) + (_trailingSlash ? "/" : "");

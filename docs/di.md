@@ -51,7 +51,7 @@ services.AddAvaloniaRouter(routes =>
 
 链式 API 接收 `object` 类型的键，字符串、整数和枚举都可以使用。键的类型和值要与容器注册一致。指定键后，默认适配器调用当前作用域的 `GetRequiredKeyedService`。即使省略 `requireRegistration`，找不到键也会返回导航错误，防止加载错误的页面。
 
-- `.Component<ToolView>("side")` 指定出口名。要同时指定服务键，写成 `.KeyedComponent<ToolView>("tools", outlet: "side")`。旧的 `.Component<ToolView>("side", key: "tools")` 仍然可用。
+- `.Component<ToolView>("side")` 指定出口名。要同时指定服务键，写成 `.KeyedComponent<ToolView>("tools", outlet: "side")`。旧的双参 Component 和 View 重载已删除。通过服务键解析统一使用 KeyedComponent。
 - 子控制器可以单独指定键，例如 `.AssignChildController<UserShortcutViewModel>((vm, users) => vm.Users = users, key: "users")`。每个子控制器和命名出口都独立解析。
 - Demo 首页的 `summary` 出口使用两个不同的服务键。登录记录页在 VM 的路由特性里指定字符串键，由源码生成器生成同样的调用。
 
@@ -124,7 +124,7 @@ services.AddAvaloniaRouter(routes =>
 }, policy: RouteServicePolicy.RequireRegistration, createPageScope: true);
 ```
 
-示例中的模型和控件应先注册。完整选项回调每个窗口作用域执行一次，可覆盖 History、Binding 和查询编解码器。默认使用严格解析。仅当需要旧式普通服务回退时显式使用 `RouteServicePolicy.ActivateUnregistered`，运行时会通过 Trace 提示回退。按键请求始终严格匹配，避免退回另一个键或默认服务。旧版只传构建器的重载维持兼容模式。
+示例中的模型和控件应先注册。完整选项回调每个窗口作用域执行一次，可覆盖 History、Binding 和查询编解码器。默认使用严格解析。需要按路由表预热时使用 `await provider.CreateRouterScopeAsync(preload: true)`。仅当需要旧式普通服务回退时显式使用 `RouteServicePolicy.ActivateUnregistered`，运行时会通过 Trace 提示回退。按键请求始终严格匹配，避免退回另一个键或默认服务。旧版只传构建器的重载维持兼容模式。
 
 `CreateRouterScopeAsync` 在创建窗口之前立即解析 IRouter，校验路由名、模板、缓存容量和选项。失败会释放新作用域。底层容器的 ValidateOnBuild 不会执行所有工厂，路由页面也不会因此提前创建。若要检查具体 View 和 VM 的服务注册，请预加载对应真实地址。
 
@@ -151,6 +151,22 @@ await side.Replace("/notes");
 ```
 
 假设已注册 HomeView 和 NotesView，mainRegion、sideRegion 是各自包含 RouterView 的控件。两份导航历史、缓存、守卫和路由表互相独立。构造注入按键使用 `[FromKeyedServices("side")] IRouter router`。路由器键选择哪一套导航状态，KeyedComponent 的键选择哪个页面服务，两者互不替代。
+
+## 页面里取得窗口历史
+
+开启 createPageScope 后，页面作用域会先写入 PageOwner，再解析组件工厂。窗口已创建路由器时，页面注入的历史和导航接口都指向该窗口的历史。可释放的历史通过不持有释放权的包装对象转发，避免页面退出时连带关闭窗口历史。自定义历史应先于路由器注册，同一键只注册一个历史实现。直接在 options.History 中传入的对象由提供者负责其生命周期。
+
+```csharp
+public sealed class ToolsModel(
+    [FromKeyedServices("tools")] IRouteNavigator navigator,
+    [FromKeyedServices("tools")] IRouterHistory history)
+{
+    public int CurrentIndex => history.Index;
+    public Task<NavigationResult> BackAsync() => navigator.BackAsync();
+}
+```
+
+示例对应 AddKeyedAvaloniaRouter("tools", …, createPageScope: true)。在页面中尝试解析另一个已注册路由器的键会被拒绝。需要协调多个区域时，先在窗口作用域解析两个路由器，再将协调逻辑交给窗口服务。
 
 <!-- repository-links -->
 

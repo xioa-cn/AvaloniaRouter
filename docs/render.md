@@ -35,7 +35,7 @@ Refresh 的源码摘录如下。
 ```csharp
 if (depth > 0) {
     var owner = _router.GetView(depth - 1, outlets[0].Outlet);
-    if (owner == null || !ancestors.Contains(owner)) return;
+    if (owner == null || owner != this && !ancestors.Contains(owner)) return;
 }
 ```
 
@@ -62,6 +62,12 @@ if (depth > 0) {
 在 `RouterView.Refresh` 观察 depth、Outlet、owner、ancestors 和 page。在 ReleasePreviousOutlet 观察 Owners 登记的旧出口，在 ReleasePage 核对 Content 和 _presenters。再核对容器是否把页面注册成 Singleton 或窗口级 Scoped。每个活动出口都需要自己的控件。
 
 `CachedProjectCanMoveToNewWorkspace` 覆盖等待旧转场结束和不等待两种情况。`ComponentlessParentsDoNotConsumeOutletsAndTemplatesFollowReuse` 检查无组件父层、模板上下文原地更新和组件解绑。
+
+## 缓存父页面返回后，为什么第三级控件存在却看不见
+
+切换项目标签时，Avalonia 会交替使用两个 ContentPresenter。淡出动画会把旧呈现器的本地透明度留在 0。退出再返回时，缓存父页内部的 RouterView 重新挂载，可能直接选择已淡出的呈现器，这一次不一定有入场动画。即使 GetView(2) 正确、控件尺寸正常且 IsEffectivelyVisible 为 true，祖先透明度为 0 时仍会显示空白。
+
+RouterView 在基类重新挂载后只检查当前内容所在的呈现器，清除残留的零透明度。如果旧转场此时才结束，TransitionCompleted 还会修复被旧动画隐藏的当前内容。整个过程不改变业务控件的 Opacity，不重建 VM，也不关掉动画。测试 ThirdLevelRemainsVisibleAfterReturning 使用实际 Demo 窗口，覆盖离场结束后后退、离场期间再次进入和立即后退。
 
 ## 7. 离场、共享元素与方向
 

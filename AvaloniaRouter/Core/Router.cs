@@ -31,11 +31,12 @@ public sealed partial class Router : IRouter {
         // 仅保留匹配选项，清空时不通过原配置持有旧页面工厂。
         _options = new(options.Strict, options.Sensitive, options.ParseQuery, options.StringifyQuery, options.Binding.Copy());
         _cachePolicy = options.CachePolicy;
+        _warmup = options.WarmupTarget;
         _routes = options.Routes.Select(route => new RouteDefinition(route, [], _cachePolicy)).ToList();
         _matcher = new(_routes, _options);
         _factory = options.ComponentFactory;
         History = options.History ?? new MemoryHistory();
-        Cache = new(options.CacheCapacity, options.TimeProvider, ReportError);
+        Cache = new(options.CacheCapacity, options.TimeProvider, ReportError, clear => _ = PruneCacheAsync(clear));
         BackCommand = new RouterCommand(this, _ => BackAsync(), _ => CanGoBack);
         ForwardCommand = new RouterCommand(this, _ => ForwardAsync(), _ => CanGoForward);
         PushCommand = new RouterCommand(this, p => PushAsync(p is RouteLocation location ? location : (string)p!),
@@ -110,8 +111,8 @@ public sealed partial class Router : IRouter {
     public IDisposable AddRoutes(IEnumerable<RouteRecord> records, string? parentName = null) {
         ObjectDisposedException.ThrowIf(_disposed, this);
         var added = records.Select(r => new RouteDefinition(r, [], _cachePolicy)).ToArray();
-        if (added.Length == 0) throw new ArgumentException("请至少注册一条路由。", nameof(records));
-        var parent = parentName == null ? null : _matcher.Find(parentName) ?? throw new KeyNotFoundException($"找不到名为“{parentName}”的父路由。");
+        if (added.Length == 0) throw new ArgumentException(RouterMessages.Format(RouterMessage.EmptyRegistration), nameof(records));
+        var parent = parentName == null ? null : _matcher.Find(parentName) ?? throw new KeyNotFoundException(RouterMessages.Format(RouterMessage.MissingParent, parentName));
         var destination = parent?.Children ?? _routes;
         var names = new HashSet<string>(StringComparer.Ordinal);
         CollectNames(added);
@@ -127,7 +128,7 @@ public sealed partial class Router : IRouter {
             destination.AddRange(added);
             var matcher = new RouteMatcher(_routes, _options, _matcher);
             if (parent != null && !matcher.Records.Contains(parent))
-                throw new ArgumentException("不能替换挂载目标或其祖先。", nameof(records));
+                throw new ArgumentException(RouterMessages.Format(RouterMessage.InvalidReplacement), nameof(records));
             _matcher = matcher;
         }
         catch {
@@ -146,7 +147,7 @@ public sealed partial class Router : IRouter {
         void CollectNames(IEnumerable<RouteDefinition> items) {
             foreach (var item in items) {
                 if (item.Name != null && !names.Add(item.Name))
-                    throw new ArgumentException($"同一批次中路由名重复：{item.Name}。", nameof(records));
+                    throw new ArgumentException(RouterMessages.Format(RouterMessage.DuplicateBatchName, item.Name), nameof(records));
                 CollectNames(item.Children);
             }
         }
@@ -183,6 +184,16 @@ public sealed partial class Router : IRouter {
 
     /// <inheritdoc/>
     public Task WaitForRouteCleanupAsync() => _cleanup.WhenIdle;
+
+    private async Task PruneCacheAsync(bool clear) {
+        if (_disposed) return;
+        using var operation = _cleanup.Begin();
+        try {
+            if (clear) await Cache.Clear();
+            else await Cache.PruneExpiredAsync();
+        }
+        catch (Exception error) { ReportError(error); }
+    }
 
     private async Task ReleaseRemovedPagesAsync() {
         using var operation = _cleanup.Begin();
@@ -252,6 +263,7 @@ public sealed partial class Router : IRouter {
     private async Task ShutdownAsync(TaskCompletionSource completion) {
         Exception? failure = null;
         try {
+            Cache.StopTimer();
             _ready?.TrySetCanceled();
             _ready = null;
             if (_pending != null) Report(_pending.Cancel);

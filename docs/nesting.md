@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 一级 | WorkspaceView 选择项目 | /workspace |
 | 二级 | ProjectView 选择标签 | /workspace/projects/101 |
-| 三级 | ProjectOverviewView 编辑备注 | /workspace/projects/101/overview |
+| 三级 | ProjectOverviewView 编辑备注 | /workspace/projects/101 |
 | 三级 | ProjectTasksView 勾选任务 | /workspace/projects/101/tasks |
 
 在「网站改版」里填入备注，打开「任务」勾选一项，再回到「概览」查看进度。两个三级页面共用二级页面的 ProjectViewModel。切换到「移动端发布」后会看到独立的状态，后退即可取回原项目的备注和进度。这些数据只保留在当前运行实例的页面缓存中。
@@ -40,7 +40,7 @@ public partial class LoginHistoryViewModel : ViewModelBase
 | UserView | UserActivityView | /user/1001/activity |
 | UserActivityView | LoginHistoryView | /user/1001/activity/logins |
 
-子路径使用相对模板会继承父级参数。空字符串表示默认子页，绝对路径保留嵌套关系，但不拼接父路径。父级必须在同一项目内标注 `Route`，找不到父级或存在循环时生成器会报错。手工注册也可以继续递归使用 `.Children(...)`。
+子路径使用相对模板会继承父级参数。子级 `/` 和 `""` 都表示本级首页。其他以斜杠开头的绝对路径保留嵌套关系，但不拼接父路径。父级必须在同一项目内标注 `Route`，找不到父级或存在循环时生成器会报错。手工注册也可以继续递归使用 `.Children(...)`。
 
 `CurrentRoute.Matched` 和 `CurrentRoute.MatchedPaths` 分别列出从父到子的记录和实际路径。`ByPath` 按当前层路径缓存，例如在登录记录和操作记录间切换时保留用户草稿。需要按整个地址区分状态时可使用 `ByFullPath`。
 
@@ -48,11 +48,11 @@ public partial class LoginHistoryViewModel : ViewModelBase
 
 ## 手写三级路由
 
-这是 Demo 工作台的核心配置。父路径只在自身成为最后一条匹配记录时重定向。进入 tasks 时不会被父级重新送回 overview。
+这是 Demo 工作台的核心配置。访问 /workspace 先选择项目 101。访问具体项目时直接显示该项目的概览，地址中不需要 overview 段。原有 /overview 链接仍可使用。
 
 ```csharp
 routes.Map("/workspace").Component<WorkspaceView>()
-    .Redirect("/workspace/projects/101/overview")
+    .Redirect("/workspace/projects/101")
     .Children(workspace =>
     {
         workspace.Map(@"projects/:projectId(\d+)")
@@ -60,10 +60,9 @@ routes.Map("/workspace").Component<WorkspaceView>()
             .Controller<ProjectViewModel>()
             .Component<ProjectView>()
             .KeepAlive(CacheMode.ByPath)
-            .Redirect("/workspace/projects/:projectId/overview")
             .Children(project =>
             {
-                project.Map("overview").Component<ProjectOverviewView>();
+                project.Map("/").Component<ProjectOverviewView>().Alias("overview");
                 project.Map("tasks").Component<ProjectTasksView>();
             });
     });
@@ -75,7 +74,7 @@ routes.Map("/workspace").Component<WorkspaceView>()
 <Grid RowDefinitions="Auto,*" xmlns="https://github.com/avaloniaui"
       xmlns:r="using:AvaloniaRouter">
     <StackPanel Orientation="Horizontal">
-        <r:RouterLink To="/workspace/projects/101/overview" Content="概览"/>
+        <r:RouterLink To="/workspace/projects/101" Content="概览"/>
         <r:RouterLink To="/workspace/projects/101/tasks" Content="任务"/>
     </StackPanel>
     <r:RouterView Grid.Row="1"/>
@@ -83,6 +82,27 @@ routes.Map("/workspace").Component<WorkspaceView>()
 ```
 
 这两个链接固定打开 101。实际项目请像 Demo 的 ProjectView 一样从模型绑定地址，以免切到项目 102 后又跳回 101。两个叶子页没有 Controller，挂到 ProjectView 后可以继承其 DataContext。给叶子加上 Controller 时，它会获得独立的 DataContext。
+
+## 每一层都有自己的首页
+
+顶层 `routes.Map("/")` 是应用首页。子级 `children.Map("/")` 与 `children.Map("")` 等价，直接使用父级的完整模板，不增加 URL 段，也不为默认子页增加一次历史。每一层只能声明一个默认子页。同一层同时使用两种写法会在构建或动态注册时抛出 ArgumentException。
+
+```csharp
+routes.Map("/").Component<HomeView>();
+routes.Map("/team/:id").Name("Team").Component<TeamView>()
+    .Children(second =>
+    {
+        second.Map("/").Component<DashboardView>().Children(third =>
+        {
+            third.Map("/").Name("Summary").Component<SummaryView>();
+            third.Map("tasks").Component<TaskListView>();
+        });
+    });
+```
+
+打开 `/team/7` 时依次挂载 TeamView、DashboardView 和 SummaryView。三个 MatchedPaths 都是 `/team/7`，参数 id 为 7。切换到 `/team/7/tasks` 只替换最后一级，后退恢复 SummaryView。同样的规则可以递归到第四级和更深。按名称进入 Team 也会展开默认子页，CurrentRoute.Name 指向最终一层 Summary。
+
+特性写法为 `[Route("/", Parent = typeof(TeamViewModel))]`。生成器和运行时共用 RoutePath.Combine，生成的强类型地址仍包含父模板参数。注意只有注册子记录时单独的 `/` 有此含义。直接调用 `router.PushAsync("/")` 始终前往应用根地址。
 
 ## 默认子页和无组件分组
 

@@ -20,7 +20,7 @@ sealed class Program {
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
 #if DEBUG
-            .WithDeveloperTools()
+            // .WithDeveloperTools()
 #endif
             .WithInterFont()
             .LogToTrace();

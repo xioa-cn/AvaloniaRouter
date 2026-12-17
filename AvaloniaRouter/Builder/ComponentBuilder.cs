@@ -6,7 +6,7 @@ namespace AvaloniaRouter;
 public abstract partial class RouteBuilderBase<TSelf> {
     /// <summary>在默认出口按类型创建页面。</summary>
     public TSelf Component<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TView>()
-        where TView : Control => Component<TView>("default", null);
+        where TView : Control => SetComponent<TView>("default", null);
 
     /// <summary>显式按服务键解析页面。单个字符串参数始终表示服务键。</summary>
     /// <typeparam name="TView">向容器请求的页面类型。</typeparam>
@@ -15,22 +15,17 @@ public abstract partial class RouteBuilderBase<TSelf> {
     public TSelf KeyedComponent<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TView>(
         object key, string outlet = "default") where TView : Control {
         ArgumentNullException.ThrowIfNull(key);
-        return Component<TView>(outlet, key);
+        return SetComponent<TView>(outlet, key);
     }
 
     /// <summary>按出口名创建页面。服务键请使用 KeyedComponent。</summary>
     /// <typeparam name="TView">Avalonia 页面控件类型。</typeparam>
     /// <param name="outlet">出口名称，默认显示在未命名的 RouterView 中。</param>
     public TSelf Component<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TView>(
-        string outlet) where TView : Control => Component<TView>(outlet, key: null);
+        string outlet) where TView : Control => SetComponent<TView>(outlet, key: null);
 
-    /// <summary>保留旧版命名参数 key 的用法。新代码可使用 KeyedComponent。</summary>
-    /// <typeparam name="TView">Avalonia 页面控件的服务类型。</typeparam>
-    /// <param name="outlet">目标出口名称，省略时使用默认出口。</param>
-    /// <param name="key">注册页面时使用的服务键，null 表示普通注册。</param>
-    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-    public TSelf Component<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TView>(
-        string outlet = "default", object? key = null) where TView : Control {
+    private TSelf SetComponent<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TView>(
+        string outlet, object? key) where TView : Control {
         EnsureAvailable(outlet);
         if (outlet == "default") {
             Record.Component = typeof(TView);
@@ -82,17 +77,11 @@ public abstract partial class RouteBuilderBase<TSelf> {
         ArgumentException.ThrowIfNullOrWhiteSpace(outlet);
         if (Record.Outlets.ContainsKey(outlet) || Record.Components.ContainsKey(outlet) || Record.ViewFactories.ContainsKey(outlet) ||
             (outlet == "default" && (Record.Component != null || Record.Factory != null)))
-            throw new InvalidOperationException($"路由 {Record.Path} 已指定出口 {outlet} 的页面。");
+            throw new InvalidOperationException(RouterMessages.Format(RouterMessage.DuplicateComponent, Record.Path, outlet));
     }
 
     /// <summary>按类型注册命名出口，与 Component&lt;TView&gt;(outlet) 等价。</summary>
     /// <param name="outlet">命名出口。</param>
     public TSelf View<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TView>(
         string outlet) where TView : Control => Component<TView>(outlet);
-
-    /// <summary>按服务键解析命名出口的页面。</summary>
-    /// <param name="outlet">命名出口。</param>
-    /// <param name="key">页面服务键，null 表示普通注册。</param>
-    public TSelf View<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TView>(
-        string outlet, object? key) where TView : Control => Component<TView>(outlet, key);
 }

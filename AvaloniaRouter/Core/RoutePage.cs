@@ -57,7 +57,7 @@ internal sealed class RoutePage(RouteDefinition record, string key) : IAsyncDisp
         }
         using var scope = RouterHooks.Enter(this, context);
         object Track(RouteInstance component) {
-            if (component.Instance == null) throw new InvalidOperationException($"路由 {record.Path} 的创建工厂返回了 null。");
+            if (component.Instance == null) throw new InvalidOperationException(RouterMessages.Format(RouterMessage.NullInstance, record.Path));
             if (component.OwnedByRouter && !_owned.Any(item => ReferenceEquals(item, component.Instance)))
                 _owned.Add(component.Instance);
             return component.Instance;
@@ -121,6 +121,6 @@ internal sealed class RoutePage(RouteDefinition record, string key) : IAsyncDisp
         }
 
         _owned.Clear();
-        if (errors != null) throw new AggregateException($"路由 {Record.Path} 的资源释放失败。", errors);
+        if (errors != null) throw new AggregateException(RouterMessages.Format(RouterMessage.PageDisposal, Record.Path), errors);
     }
 }

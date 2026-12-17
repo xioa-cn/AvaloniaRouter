@@ -23,7 +23,9 @@ public class AdvancedNavigationTests {
     public async Task GeneratedRepeatedSegmentsAcceptArraysAndExistingStrings() {
         await using var router = Router.Create(b => b.MapGenerated());
         Assert.Equal("/library/one/two", router.Resolve(Routes.Library("one/two")).Path);
-        // Assert.Equal("/library/one%2Ftwo/three", router.Resolve(Routes.Library(["one/two", "three"])).Path);
+        var repeated = router.Resolve(Routes.Library(["one/two", "three"]));
+        Assert.Equal("/library/one%2Ftwo/three", repeated.Path);
+        Assert.Equal(["one/two", "three"], repeated.GetParams("parts"));
     }
 
     [Fact]

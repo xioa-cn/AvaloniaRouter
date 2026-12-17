@@ -19,6 +19,12 @@ public sealed class DesktopNavigationOptions {
     public bool RestoreScroll { get; init; } = true;
     /// <summary>启用 Alt+左右方向键以及鼠标侧键。</summary>
     public bool Shortcuts { get; init; } = true;
+    /// <summary>启用 Alt 加左右方向键。</summary>
+    public bool KeyboardShortcuts { get; init; } = true;
+    /// <summary>启用前进、后退鼠标侧键。</summary>
+    public bool MouseShortcuts { get; init; } = true;
+    /// <summary>自定义是否接管快捷键，默认跳过文本输入控件及其模板子元素。</summary>
+    public Func<RoutedEventArgs, bool>? ShortcutFilter { get; init; }
     /// <summary>布局完成后自定义滚动，提供时替代默认恢复和锚点行为。</summary>
     public Action<RouteContext, ScrollViewer, Vector?>? ScrollBehavior { get; init; }
 }
@@ -33,21 +39,20 @@ public static class DesktopNavigation {
         new Session(router, root, options ?? new());
 
     private sealed class Session : IDisposable {
-        private sealed class Position {
-            public string? FocusName;
-            public Dictionary<string, Vector> Offsets { get; } = [];
-        }
+        private readonly DesktopHistory _history;
+        private RouteContext? _applied;
         private readonly IRouter _router;
         private readonly Control _root;
         private readonly DesktopNavigationOptions _options;
         private readonly string? _originalTitle;
         private readonly object? _previous;
         private readonly IDisposable _before, _after;
-        private readonly Dictionary<int, Position> _positions = [];
         private bool _disposed;
 
         public Session(IRouter router, Control root, DesktopNavigationOptions options) {
             _router = router;
+            _history = DesktopHistory.For(router.History);
+            _history.Capture += Capture;
             _root = root;
             _options = options;
             _previous = root.IsSet(Router.InstanceProperty) ? Router.GetInstance(root) : AvaloniaProperty.UnsetValue;
@@ -55,52 +60,67 @@ public static class DesktopNavigation {
             router.Install(root);
             root.AddHandler(InputElement.GotFocusEvent, OnFocus, RoutingStrategies.Bubble, true);
             if (options.Shortcuts) {
-                root.AddHandler(InputElement.KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
-                root.AddHandler(InputElement.PointerPressedEvent, OnPointer, RoutingStrategies.Tunnel);
+                if (options.KeyboardShortcuts) root.AddHandler(InputElement.KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
+                if (options.MouseShortcuts) root.AddHandler(InputElement.PointerPressedEvent, OnPointer, RoutingStrategies.Tunnel);
             }
             _before = router.BeforeResolve((_, _) => {
-                if (options.RestoreScroll && router.History.Index >= 0)
-                    foreach (var (key, viewer) in Viewers()) Current.Offsets[key] = viewer.Offset;
+                Capture();
                 return NavigationGuard.Allow();
             });
             _after = router.AfterEach((to, _, failure) => {
-                if (failure != null) return;
-                var index = router.History.Index;
-                if (!to.HistoryDelta.HasValue) {
-                    // Replace 只替换当前槽位，Push 会截断前进分支。
-                    foreach (var i in _positions.Keys.Where(i => i == index || !to.IsReplace && i > index).ToArray())
-                        _positions.Remove(i);
-                }
-                Apply(to);
+                if (failure == null) Apply(to);
             });
             if (router.CurrentRoute.Matched.Count > 0) Apply(router.CurrentRoute);
         }
 
-        private Position Current {
+        private DesktopPosition Current {
             get {
                 int index = _router.History.Index;
-                if (!_positions.TryGetValue(index, out var state)) _positions[index] = state = new();
+                if (!_history.Positions.TryGetValue(index, out var state) || state == null)
+                    _history.Positions[index] = state = new(null, []);
                 return state;
             }
         }
 
-        // 只考虑当前活动页，排除同一窗口中的侧栏、独立子路由和正在退场的旧页面。
-        private IEnumerable<Control> Elements() {
-            var page = _router.GetView();
-            if (page == null || Router.GetInstance(page) != _router) return [];
-            return page.GetVisualDescendants().OfType<Control>().Prepend(page)
-                .Where(c => Router.GetInstance(c) == _router);
+        // 从当前区域遍历。到达出口时只进入已提交的组件，跳过退场页、临时反馈以及独立的子路由器。
+        private IEnumerable<(string Key, Control Element)> Elements() {
+            var counts = new Dictionary<string, int>();
+            return Walk(_root, "root", 0);
+
+            IEnumerable<(string, Control)> Walk(Visual node, string prefix, int depth) {
+                if (node is Control control) {
+                    if (Router.GetInstance(control) != _router) yield break;
+                    if (control is RouterView outlet) {
+                        var page = _router.GetView(depth, outlet.Outlet);
+                        if (page != null && outlet.IsVisualAncestorOf(page))
+                            foreach (var child in Walk(page, $"{prefix}/{depth}:{outlet.Outlet}", depth + 1))
+                                yield return child;
+                        yield break;
+                    }
+                    if (control is ScrollViewer || !string.IsNullOrEmpty(control.Name)) {
+                        string key = $"{prefix}/{control.GetType().Name}/{control.Name}";
+                        int index = counts.GetValueOrDefault(key);
+                        counts[key] = index + 1;
+                        yield return ($"{key}/{index}", control);
+                    }
+                }
+                foreach (var visual in node.GetVisualChildren())
+                    foreach (var child in Walk(visual, prefix, depth)) yield return child;
+            }
         }
 
-        private IEnumerable<(string, ScrollViewer)> Viewers() {
-            var index = 0;
-            foreach (var viewer in Elements().OfType<ScrollViewer>())
-                yield return ($"{index++}/{viewer.Name}", viewer);
+        private void Capture() {
+            // 在 Loaded 之前可能已自动保存。此时页面尚未恢复，不应把零偏移写回快照。
+            if (!_options.RestoreScroll || _applied != _router.CurrentRoute || _router.History.Index < 0) return;
+            foreach (var (key, control) in Elements())
+                if (control is ScrollViewer viewer) Current.Offsets[key] = new(viewer.Offset.X, viewer.Offset.Y);
         }
 
         private void OnFocus(object? sender, FocusChangedEventArgs e) {
-            if (_options.RestoreFocus && e.Source is Control { Name: { Length: > 0 } name } c &&
-                Elements().Contains(c)) Current.FocusName = name;
+            if (!_options.RestoreFocus || _router.History.Index < 0 || _applied != _router.CurrentRoute ||
+                e.Source is not Control { Name.Length: > 0 } c) return;
+            if (Elements().FirstOrDefault(item => item.Element == c).Key is { } key)
+                _history.Positions[_router.History.Index] = Current with { Focus = key };
         }
 
         private void Apply(RouteContext route) {
@@ -110,23 +130,25 @@ public static class DesktopNavigation {
             Dispatcher.UIThread.Post(() => {
                 if (_disposed || _router.CurrentRoute != route || Router.GetInstance(_root) != _router) return;
                 try {
-                    _root.UpdateLayout();
                     var page = _router.GetView();
-                    if (page == null) return;
+                    if (!_root.IsArrangeValid || page is { IsArrangeValid: false }) _root.UpdateLayout();
+                    _applied = route;
                     var position = Current;
-                    var focus = _options.RestoreFocus && position.FocusName != null
-                        ? Elements().FirstOrDefault(c => c.Name == position.FocusName) : null;
-                    (focus ?? _options.DefaultFocus?.Invoke(page))?.Focus(NavigationMethod.Tab);
+                    var elements = Elements().ToArray();
+                    var focus = _options.RestoreFocus && position.Focus != null
+                        ? elements.FirstOrDefault(item => item.Key == position.Focus).Element : null;
+                    (focus ?? (page == null ? null : _options.DefaultFocus?.Invoke(page)))?.Focus(NavigationMethod.Tab);
                     if (!_options.RestoreScroll) return;
                     var restored = false;
-                    foreach (var (key, viewer) in Viewers()) {
-                        Vector? saved = position.Offsets.TryGetValue(key, out var offset) ? offset : null;
+                    foreach (var (key, control) in elements) {
+                        if (control is not ScrollViewer viewer) continue;
+                        Vector? saved = position.Offsets.TryGetValue(key, out var offset) ? new Vector(offset.X, offset.Y) : null;
                         if (_options.ScrollBehavior != null) _options.ScrollBehavior(route, viewer, saved);
                         else if (saved.HasValue) { viewer.Offset = saved.Value; restored = true; }
                     }
                     if (_options.ScrollBehavior == null && !restored && route.Hash.Length > 1) {
                         var name = Uri.UnescapeDataString(route.Hash[1..]);
-                        Elements().FirstOrDefault(c => c.Name == name)?.BringIntoView();
+                        elements.FirstOrDefault(item => item.Element.Name == name).Element?.BringIntoView();
                     }
                 }
                 catch (Exception error) {
@@ -149,6 +171,10 @@ public static class DesktopNavigation {
         private void Go(RoutedEventArgs args, bool back) {
             if (args.Source is not StyledElement source || Router.GetInstance(source) != _router ||
                 !(back ? _router.CanGoBack : _router.CanGoForward)) return;
+            bool allowed = _options.ShortcutFilter?.Invoke(args) ??
+                (source is not TextBox and not AutoCompleteBox and not NumericUpDown &&
+                 (source is not Visual visual || !visual.GetVisualAncestors().Any(v => v is TextBox or AutoCompleteBox or NumericUpDown)));
+            if (!allowed) return;
             args.Handled = true;
             _ = Router.ObserveNavigationAsync(_router, () => _router.GoAsync(back ? -1 : 1));
         }
@@ -161,7 +187,8 @@ public static class DesktopNavigation {
             _root.RemoveHandler(InputElement.KeyDownEvent, OnKey);
             _root.RemoveHandler(InputElement.PointerPressedEvent, OnPointer);
             _root.RemoveHandler(InputElement.GotFocusEvent, OnFocus);
-            _positions.Clear();
+            Capture();
+            _history.Capture -= Capture;
             if (Router.GetInstance(_root) != _router) return;
             if (_root is Window window && _options.WindowTitle != null)
                 window.SetCurrentValue(Window.TitleProperty, _originalTitle);

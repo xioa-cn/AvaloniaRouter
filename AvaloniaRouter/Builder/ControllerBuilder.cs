@@ -64,7 +64,7 @@ public sealed class RouteRecordBuilder(RouteRecord record) : RouteBuilderBase<Ro
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors |
                                     DynamicallyAccessedMemberTypes.PublicProperties)]
         TModel>(Func<RouteFactoryContext, ValueTask<RouteInstance>>? factory, object? key = null) where TModel : class {
-        if (Record.ViewModel != null) throw new InvalidOperationException($"路由 {Record.Path} 已指定主模型。");
+        if (Record.ViewModel != null) throw new InvalidOperationException(RouterMessages.Format(RouterMessage.DuplicateController, Record.Path));
         Record.ViewModel = typeof(TModel);
         Record.ControllerKey = key;
         Record.ControllerFactory = factory;

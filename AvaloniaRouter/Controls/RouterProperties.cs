@@ -56,7 +56,7 @@ public sealed partial class Router {
             _ = ObserveNavigationAsync(router, () => router.PushAsync(target switch {
                 string path => new RouteLocation { Path = path },
                 RouteLocation location => location,
-                _ => throw new ArgumentException("Router.To 仅支持路径字符串或 RouteLocation。")
+                _ => throw new ArgumentException(RouterMessages.Format(RouterMessage.UnsupportedTarget))
             }));
     }
 }

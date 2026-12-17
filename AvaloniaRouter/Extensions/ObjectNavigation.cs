@@ -42,7 +42,7 @@ public static partial class NavigationExtensions {
                 var name = AddressFields.Normalize(property.Name);
                 if (name == null || property.GetIndexParameters().Length != 0 ||
                     property.GetMethod?.IsPublic != true || !fields.TryAdd(name, property))
-                    throw new ArgumentException($"导航地址字段“{property.Name}”未知、重复或不可读。", nameof(target));
+                    throw new ArgumentException(RouterMessages.Format(RouterMessage.InvalidAddressField, property.Name), nameof(target));
             }
             AddressReaders.AddOrUpdate(typeof(T), fields);
         }
@@ -54,7 +54,7 @@ public static partial class NavigationExtensions {
         var query = ReadValues(Field(AddressFields.Query));
         var parameters = ReadValues(Field(AddressFields.Params));
         if (routeName == null && routePath == null && query == null && hash == null && parameters == null)
-            throw new ArgumentException("请指定名称、路径、路径参数、查询参数或锚点。", nameof(target));
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.EmptyAddress), nameof(target));
         return CreateTarget(routeName, routePath, parameters, query) with {
             Hash = hash, State = Field(AddressFields.State), Force = (bool?)Field(AddressFields.Force) ?? false
         };
@@ -75,6 +75,6 @@ public static partial class NavigationExtensions {
         if (values is System.Collections.IDictionary dictionary) return Read(dictionary);
         if (values is IEnumerable<KeyValuePair<string, string>> pairs) return Read(pairs);
         if (Readers.TryGetValue(values.GetType(), out var read)) return read(values);
-        throw new ArgumentException("匿名 Params 和 Query 需要在调用项目引用 AvaloniaRouter.Generator。也可传入字符串字典或使用 PushNamedAsync。");
+        throw new ArgumentException(RouterMessages.Format(RouterMessage.MissingGenerator));
     }
 }

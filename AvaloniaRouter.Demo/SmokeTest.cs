@@ -23,6 +23,23 @@ internal static class SmokeTest
                 target.GetQuery<ProductCode[]>("code") is not [{ Value: "A" }, { Value: "B" }] ||
                 target.Matched[0] != probe.GetRoutes()[0]) return 37;
         }
+        // 验证 AOT 源生成的 JSON 元数据能往返保存匿名子页链，恢复时仍命中同名祖先。
+        var historyRoutes = new RouteBuilder();
+        historyRoutes.Map("/same").Name("first").Children(c => c.Map("").Children(p => p.Map("/")));
+        historyRoutes.Map("/same").Name("second").Children(c => c.Map("").Children(p => p.Map("/")));
+        var historyOptions = new RouterOptions { Routes = historyRoutes.Build() };
+        await using (var probe = Router.Create(historyOptions)) {
+            if (!(await probe.PushAsync(new RouteLocation { Name = "second" })).Succeeded) return 39;
+            using var data = new System.IO.MemoryStream();
+            await probe.History.SaveAsync(data);
+            data.Position = 0;
+            historyOptions.History = await MemoryHistory.LoadAsync(data);
+        }
+        await using (var restored = Router.Create(historyOptions)) {
+            var resumed = await restored.ResumeAsync("/");
+            if (!resumed.Succeeded || resumed.Route.Name != null || resumed.Route.Matched.Count != 3 ||
+                resumed.Route.Matched[0].Name != "second" || resumed.Route.RedirectedFrom != null) return 40;
+        }
         // 验证独立区域的键、页面作用域和服务解析均能在裁剪后工作。
         var services = new ServiceCollection();
         services.AddTransient<Avalonia.Controls.Border>();
@@ -44,7 +61,7 @@ internal static class SmokeTest
             !summary.Summary.Contains("1001")) return 31;
         if (router.GetView() is not HomeView) return 1;
         if (router.GetView()?.DataContext is not HomeViewModel { Users.UserId: 1001, Projects.ProjectId: 102 }) return 21;
-        if (!router.Cache.Contains("/user/1001") || !router.Cache.Contains("/settings/general") ||
+        if (!router.Cache.Contains("/user/1001") || !router.Cache.Contains("/settings") ||
             router.Cache.Contains("/settings/admin") || router.History.Count != 1) return 20;
         if (!(await router.PushAsync(Routes.User(1001))).Succeeded) return 2;
         var user = router.GetView();
@@ -52,7 +69,7 @@ internal static class SmokeTest
         if (!(await router.Push(new { name = "User", @params = new { id = 1002 }, query = new { tab = "活动" } })).Succeeded) return 4;
         if (router.GetView()?.DataContext is not UserViewModel { UserId: 1002, Tab: "活动" }) return 5;
         if (router.GetView() == user) return 9;
-        if (!(await router.PushAsync("/settings")).Succeeded || router.GetView(1) is not GeneralView) return 6;
+        if (!(await router.PushAsync("/settings")).Succeeded || router.CurrentRoute.Path != "/settings" || router.GetView(1) is not GeneralView) return 6;
         if ((await router.PushAsync("/settings/admin")).Status != NavigationStatus.Cancelled) return 7;
         if (!(await router.Go(-2)).Succeeded || router.GetView() != user) return 8;
         using var stream = new System.IO.MemoryStream();
@@ -82,7 +99,7 @@ internal static class SmokeTest
         // 工作台入口使用两层 Children，重定向后直接显示第三级项目概览。
         if (!(await router.PushAsync("/workspace")).Succeeded || router.GetView() is not WorkspaceView ||
             router.GetView(1)?.DataContext is not ProjectViewModel { ProjectId: 101 } project ||
-            router.GetView(2) is not ProjectOverviewView) return 14;
+            router.CurrentRoute.Path != "/workspace/projects/101" || router.GetView(2) is not ProjectOverviewView) return 14;
         if (!(await router.PushAsync(project.Tasks)).Succeeded || router.GetView(2) is not ProjectTasksView) return 15;
         project.DesignReviewed = true;
         if (!(await router.PushAsync("/workspace/projects/102")).Succeeded ||
@@ -120,7 +137,7 @@ internal static class SmokeTest
                 router.GetView() is not GuideView { DataContext: GuideViewModel chapter } ||
                 chapter.Chapter != topic || chapter.Blocks.Length == 0) return 35;
         }
-        model.SearchText = "IRouterHistory";
+        model.SearchText = "IRouterHistory 进阶用法";
         await model.OpenSearchAsync();
         if (router.CurrentRoute.Path != "/guide/options") return 36;
         window.Close();

@@ -3,7 +3,7 @@
         <OutputType>WinExe</OutputType>
         <TargetFrameworks>$(RouterFrameworks)</TargetFrameworks>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-        <PublishAot Condition="'$(NativeDemo)' == 'true'">true</PublishAot>
+        <PublishAot>true</PublishAot>
         <LangVersion>preview</LangVersion>
         <ApplicationManifest>app.manifest</ApplicationManifest>
     </PropertyGroup>

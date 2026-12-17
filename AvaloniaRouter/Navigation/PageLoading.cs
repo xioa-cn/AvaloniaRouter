@@ -9,6 +9,13 @@ public interface IRouteViewModule {
     static abstract Task<Control> LoadAsync(RouteFactoryContext context);
 }
 
+/// <summary>由生成器按类型调用的装配后守卫，无需反射或实例化。</summary>
+public interface IRoutePageGuard {
+    /// <summary>读取真实页面和控制器，决定是否允许提交。</summary>
+    /// <param name="context">进入上下文和取消令牌。</param>
+    static abstract Task<NavigationGuardResult> BeforePageEnterAsync(RouteEnterContext context);
+}
+
 /// <summary>页面已经装配完毕但尚未提交参数和历史，可检查或初始化真实控制器。</summary>
 public sealed class RouteEnterContext {
     internal RouteEnterContext(RouteContext target, RouteContext from, RoutePage page, CancellationToken token) {
@@ -36,7 +43,8 @@ public sealed record RouteLoadError(RouteContext Route, Exception Error, Func<Ta
 internal sealed record LoadOptions {
     public Func<RouteContext, Control>? Pending { get; init; }
     public Func<RouteLoadError, Control>? Error { get; init; }
-    public Func<RouteEnterContext, Task<NavigationGuardResult>>? Enter { get; init; }
+    public Func<RouteEnterContext, Task<NavigationGuardResult>>[] Enter { get; init; } = Array.Empty<Func<RouteEnterContext, Task<NavigationGuardResult>>>();
+    public bool RetryConfigured { get; init; }
     public int Retries { get; init; }
     public TimeSpan Delay { get; init; }
     public Func<Exception, bool>? ShouldRetry { get; init; }
@@ -52,6 +60,7 @@ public abstract partial class RouteBuilderBase<TSelf> {
     /// <param name="factory">为本次导航生成临时视图的委托。</param>
     public TSelf Pending(Func<RouteContext, Control> factory) {
         ArgumentNullException.ThrowIfNull(factory);
+        if (Record.Load.Pending != null) throw new InvalidOperationException(RouterMessages.Format(RouterMessage.DuplicatePending, Record.Path));
         Record.Load = Record.Load with { Pending = factory };
         return Self;
     }
@@ -60,6 +69,7 @@ public abstract partial class RouteBuilderBase<TSelf> {
     /// <param name="factory">接收目标、异常和重试方法。</param>
     public TSelf ErrorView(Func<RouteLoadError, Control> factory) {
         ArgumentNullException.ThrowIfNull(factory);
+        if (Record.Load.Error != null) throw new InvalidOperationException(RouterMessages.Format(RouterMessage.DuplicateErrorView, Record.Path));
         Record.Load = Record.Load with { Error = factory };
         return Self;
     }
@@ -71,15 +81,21 @@ public abstract partial class RouteBuilderBase<TSelf> {
     public TSelf RetryLoad(int retries, TimeSpan delay = default, Func<Exception, bool>? shouldRetry = null) {
         ArgumentOutOfRangeException.ThrowIfNegative(retries);
         ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
-        Record.Load = Record.Load with { Retries = retries, Delay = delay, ShouldRetry = shouldRetry };
+        if (Record.Load.RetryConfigured) throw new InvalidOperationException(RouterMessages.Format(RouterMessage.DuplicateRetry, Record.Path));
+        Record.Load = Record.Load with { RetryConfigured = true, Retries = retries, Delay = delay, ShouldRetry = shouldRetry };
         return Self;
     }
+
+    /// <summary>按声明顺序追加静态页面守卫。</summary>
+    /// <typeparam name="TGuard">实现 IRoutePageGuard 的守卫类型。</typeparam>
+    public TSelf BeforePageEnter<TGuard>() where TGuard : IRoutePageGuard =>
+        BeforePageEnter(TGuard.BeforePageEnterAsync);
 
     /// <summary>在页面工厂与接口进入守卫之后、全局解析守卫之前检查新进入的实例。</summary>
     /// <param name="guard">可访问所有出口、控制器与导航令牌的回调。</param>
     public TSelf BeforePageEnter(Func<RouteEnterContext, Task<NavigationGuardResult>> guard) {
         ArgumentNullException.ThrowIfNull(guard);
-        Record.Load = Record.Load with { Enter = guard };
+        Record.Load = Record.Load with { Enter = [.. Record.Load.Enter, guard] };
         return Self;
     }
 }
@@ -90,6 +106,8 @@ public sealed partial class Router {
 
     private void ShowFeedback(Control? content) {
         if (NavigationFeedback == content) return;
+        // 临时页面会移走根出口，先记录旧页位置，不能依赖控件订阅属性变化的先后顺序。
+        if (content != null && NavigationFeedback == null) Report(() => DesktopHistory.BeforeFeedback(History));
         NavigationFeedback = content;
         Notify(nameof(NavigationFeedback));
     }

@@ -74,6 +74,32 @@ routes.Map("/report/:id")
 
 达到上限仍失败时返回 Error，原页面和历史没有提交变化。错误页从 RouteLoadError 读取异常，按钮命令可以 `await error.RetryAsync()` 重新走守卫。下次导航自动清除反馈。路由器通过 NavigationFeedback 单独发布临时内容，GetView 仍返回已提交的控件。
 
+## 按路由表预热和显示加载条
+
+```csharp
+var routes = new RouteBuilder();
+routes.Map("/user/:id").Name("User").Component<UserView>();
+await using var router = await Router.CreateAsync(new RouterOptions
+{
+    Routes = routes.Build(),
+    WarmupTarget = record => record.Name == "User"
+        ? new RouteLocation { Path = "/user/42" } : null
+});
+```
+
+无参 PreloadAsync 先处理显式 Preload，再对 GetRoutes 返回的每条记录调用 WarmupTarget。返回 null 表示跳过，返回的具体地址必须命中该记录。预热不改变历史和当前页。同步创建的路由器要主动调用无参 PreloadAsync，容器窗口可在 CreateRouterScopeAsync 中传 preload: true。地址涉及权限时，注意预热不执行守卫。
+
+```xml
+<Grid xmlns:r="using:AvaloniaRouter">
+    <r:RouterView />
+    <r:RouterProgress Height="3" VerticalAlignment="Top" Delay="0:0:0.15" />
+</Grid>
+```
+
+RouterProgress 继承 ProgressBar，观察同区域的 IsNavigating。默认等待 150 毫秒再显示，快速导航不会闪烁。离开控件树、路由器切换或导航结束时停止定时器。IRouteNavigator.NavigationFeedback 可以独立读取加载或错误控件，避免把同一个控件再次挂到第二个容器上。
+
+Pending、ErrorView 和 RetryLoad 分别只能设置一次，重复设置立即抛出 InvalidOperationException，包括第一次设置 RetryLoad(0) 的情况。BeforePageEnter 可追加，任一守卫拒绝或重定向会中断后面的回调。
+
 <!-- repository-links -->
 
 ---

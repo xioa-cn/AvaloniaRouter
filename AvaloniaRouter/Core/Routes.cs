@@ -20,6 +20,8 @@ public sealed class RouterOptions {
     public Func<IReadOnlyDictionary<string, string[]>, string> StringifyQuery { get; set; } = RouteQueryCodec.Stringify;
     /// <summary>读取路由参数和自动绑定属性时使用的转换规则。</summary>
     public RouteBindingOptions Binding { get; set; } = new();
+    /// <summary>启动预热时按路由表选择具体地址。返回 null 跳过该记录，动态路径可提供示例参数。</summary>
+    public Func<RouteRecordSnapshot, RouteLocation?>? WarmupTarget { get; set; }
     public int CacheCapacity { get; set; } = 20;
     /// <summary>注册时按路径、名称和元信息选择缓存规则。路由局部规则优先。</summary>
     public Func<RouteCacheContext, RouteCacheRule?>? CachePolicy { get; set; }
@@ -147,6 +149,68 @@ public sealed record RouteLocation {
     public string? Hash { get; init; }
     public object? State { get; init; }
 
+    // 历史项同时包含原始完整地址和命中名称。不能按普通命名导航重新构造，否则会丢失别名和查询。
+    internal bool IsHistoryEntry { get; init; }
+    // 以最近的具名记录为起点，记录其下所有匿名子级的模板。历史不持有路由配置或页面。
+    internal string[]? DescendantPaths { get; init; }
+
+    // 自定义历史也可以传入 "/"，比较模板时与空路径视为同一层默认页。
+    private static bool SameTemplate(string left, string right) =>
+        left == right || RoutePath.IsIndex(left) && RoutePath.IsIndex(right);
+
+    /// <summary>快照提供了名称时，桌面位置也必须属于相同的匿名子页链。</summary>
+    /// <param name="name">该槽位保存的最近具名记录。</param>
+    /// <param name="paths">该记录以下的匿名模板，具名叶子为 null。</param>
+    internal bool MatchesHistorySlot(string? name, string[]? paths) {
+        if (name == null) return true;
+        if (Name != name || DescendantPaths?.Length != paths?.Length) return false;
+        if (paths == null) return true;
+        for (int i = 0; i < paths.Length; i++)
+            if (!SameTemplate(DescendantPaths![i], paths[i])) return false;
+        return true;
+    }
+
+    /// <summary>从已提交的路由建立历史项，保留匿名默认子页的具名祖先和匹配关系。</summary>
+    /// <param name="route">重定向结束后实际提交的路由。</param>
+    public static RouteLocation FromHistory(RouteContext route) {
+        ArgumentNullException.ThrowIfNull(route);
+        var chain = route.Records;
+        int anchor = chain.Count - 1;
+        while (anchor >= 0 && chain[anchor].Name == null) anchor--;
+        if (anchor < 0 || anchor == chain.Count - 1) return FromHistory(route.FullPath, route.Name, route.State);
+
+        var paths = new string[chain.Count - anchor - 1];
+        for (int i = 0; i < paths.Length; i++) {
+            var path = chain[anchor + 1 + i].Path;
+            paths[i] = RoutePath.IsIndex(path) ? "" : path;
+        }
+        return new RouteLocation {
+            IsHistoryEntry = true, Path = route.FullPath, State = route.State,
+            Name = chain[anchor].Name, DescendantPaths = paths
+        };
+    }
+
+    /// <summary>历史重放与桌面位置复用共用此检查。无名称的旧快照仍由完整地址决定。</summary>
+    /// <param name="chain">当前候选模板对应的完整记录链。</param>
+    internal bool MatchesHistory(IReadOnlyList<RouteDefinition> chain) {
+        if (Name == null) return true;
+        int anchor = chain.Count - 1 - (DescendantPaths?.Length ?? 0);
+        if (anchor < 0 || chain[anchor].Name != Name) return false;
+        for (int i = anchor + 1; i < chain.Count; i++) {
+            var record = chain[i];
+            var saved = DescendantPaths![i - anchor - 1];
+            if (record.Name != null || !SameTemplate(record.Path, saved)) return false;
+        }
+        return true;
+    }
+
+    /// <summary>根据完整地址和叶子名称构造历史项。保存嵌套页面时优先传入完整 RouteContext。</summary>
+    /// <param name="path">已提交的完整地址，包含原别名、查询和片段。</param>
+    /// <param name="name">最终匹配的路由名称，未命名时传 null。</param>
+    /// <param name="state">关联的业务状态。</param>
+    public static RouteLocation FromHistory(string path, string? name, object? state = null) =>
+        new() { Path = path, Name = name, State = state, IsHistoryEntry = true };
+
     public static implicit operator RouteLocation(string path) => new() { Path = path };
 }
 
@@ -176,6 +240,7 @@ public sealed class RouteContext {
     }
 
     internal static readonly RouteContext Empty = new("", "", "", [], [], [], null, []);
+    /// <summary>最终匹配的叶子名称。匿名默认子页返回 null，具名祖先可从 Matched 查询。</summary>
     public string? Name => Matched.LastOrDefault()?.Name;
     public string Path { get; }
     public string FullPath { get; }
@@ -199,6 +264,12 @@ public sealed class RouteContext {
     internal Dictionary<string, string[]> CopyQuery() => _queries.ToDictionary(p => p.Key, p => p.Value.ToArray());
     public RouteMetadata Meta { get; }
     public IReadOnlyList<RouteRecordSnapshot> Matched { get; }
+    /// <summary>直属父记录声明的标题，根记录或未声明标题时返回 null。</summary>
+    public string? ParentTitle => Matched.Count < 2 ? null : Matched[^2].Meta.Title;
+    /// <summary>按匹配层级生成面包屑，标题依次回退到名称和实际路径。仅在访问时生成。</summary>
+    public IReadOnlyList<RouteBreadcrumb> Breadcrumbs => _breadcrumbs ??= Array.AsReadOnly(Matched.Select((item, i) =>
+        new RouteBreadcrumb(item.Meta.Title ?? item.Name ?? MatchedPaths[i], MatchedPaths[i], item.Name, i == Matched.Count - 1)).ToArray());
+    private IReadOnlyList<RouteBreadcrumb>? _breadcrumbs;
     // 内部比较记录身份，公开的只读快照不参与匹配与复用。
     internal IReadOnlyList<RouteDefinition> Records { get; }
     /// <summary>与 Matched 同序的各层实际路径，不含查询与锚点。</summary>
@@ -261,3 +332,10 @@ public sealed class RouteMetadata : ReadOnlyDictionary<string, object?> {
     public string? Title => this.GetValueOrDefault("Title") as string;
     public bool KeepAlive => this.GetValueOrDefault("KeepAlive") is true;
 }
+
+/// <summary>面包屑中的单个层级。</summary>
+/// <param name="Title">该层显示文字。</param>
+/// <param name="Path">填充参数后的路径，不含查询或片段。</param>
+/// <param name="Name">路由名，可用于区分路径相同的默认子页。</param>
+/// <param name="IsCurrent">是否为当前匹配链的末项。</param>
+public sealed record RouteBreadcrumb(string Title, string Path, string? Name, bool IsCurrent);

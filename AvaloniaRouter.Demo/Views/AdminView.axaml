@@ -7,6 +7,6 @@
     <StackPanel Spacing="12">
         <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="#08786B" Text="权限验证通过" />
         <TextBlock TextWrapping="Wrap" Text="当前用户拥有管理权限，可以访问此页面。" />
-        <router:RouterLink To="/settings/general" Content="返回常规设置" />
+        <router:RouterLink To="/settings" Content="返回常规设置" />
     </StackPanel>
 </UserControl>

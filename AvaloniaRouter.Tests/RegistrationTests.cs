@@ -138,7 +138,7 @@ public sealed partial class ControlTests {
         services.AddAvaloniaRouter(routes => {
             routes.Map("/ok").Controller<Profile>().Component<Border>();
             routes.Map("/model").Controller<Profile>(key: "missing").Component<Border>();
-            routes.Map("/view").Controller<Profile>().Component<Border>(key: "missing");
+            routes.Map("/view").Controller<Profile>().KeyedComponent<Border>("missing");
         });
         await using var provider = services.BuildServiceProvider();
         await using var scope = provider.CreateAsyncScope();
@@ -153,7 +153,7 @@ public sealed partial class ControlTests {
             Assert.Equal(1, router.History.Count);
             await Assert.ThrowsAsync<InvalidOperationException>(() => router.PreloadAsync(path));
         }
-        await using var standalone = Router.Create(b => b.Map("/").Component<Border>(key: "missing"));
+        await using var standalone = Router.Create(b => b.Map("/").KeyedComponent<Border>("missing"));
         Assert.IsType<NotSupportedException>((await standalone.Push("/")).Error);
     });
 

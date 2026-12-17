@@ -4,11 +4,11 @@
 
 ## 1. RouteGenerator 如何建立树
 
-`Initialize` 使用 ForAttributeWithMetadataName 查找标有 AvaloniaRouter.RouteAttribute 的类声明。处理目标符号时读取构造参数 path 和具名属性。若目标派生自 Avalonia.Controls.Control，它就是页面，可由 ViewModel 指定模型。否则使用目标类型作为模型，读取 View 或调用 FindView。
+`Initialize` 使用 ForAttributeWithMetadataName 查找标有 AvaloniaRouter.RouteAttribute 的类声明。处理目标符号时读取构造参数 path 和具名属性。若目标派生自 Avalonia.Controls.Control，它就是页面，可由 ViewModel 指定模型。否则使用目标类型作为模型，优先读取 ComponentModule，否则读取 View 或调用 FindView。
 
 `FindView` 去掉 XxxViewModel 末尾的 Model，再尝试把命名空间中的 ViewModels 替换成 Views，找不到再按原命名空间查找。查询限定在当前程序集。找到的类型必须能作为 Avalonia 控件使用。
 
-所有节点先进入以符号为键的字典，再根据 Parent 连接。文件先后顺序无关。WriteTree 从根递归写 Children，用原相对路径注册子记录，同时构造完整模板给 WriteFactory。未能从任何根访问到的节点会触发循环诊断。
+所有节点先进入以符号为键的字典，再根据 Parent 连接。文件先后顺序无关。WriteTree 从根递归写 Children，用原相对路径注册子记录，同时构造完整模板给 WriteFactory。遇到缺少父节点的声明先报告 AR003 并继续构建其他分支。对于不可达节点，沿 Parent 链记录访问顺序，只有重复出现的节点到当前链尾的成员才报告 AR004。依赖坏分支的普通后代不会误报循环，合法根节点仍输出注册和工厂。
 
 ## 2. 一条特性如何变成调用
 
@@ -33,7 +33,7 @@ routes.Map(@"/user/:id(\d+)")
     });
 ```
 
-使用命名参数 key 可以避免字符串被当作出口名。生成器只生成注册描述，解析时走相同的组件工厂，必须另外注册对应服务。
+Controller 的字符串键使用命名参数 key，控件键使用 KeyedComponent。生成器只生成注册描述，解析时走相同的组件工厂，必须另外注册对应服务。
 
 `WriteFactory` 读取完整模板，生成方法的逻辑如下。父层的 id 会出现在叶子方法参数里。
 

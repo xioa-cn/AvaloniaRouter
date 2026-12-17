@@ -31,6 +31,43 @@ public sealed class RouterView : TransitioningContentControl {
     /// <summary>根据导航方向、步数和实际出口选择整场转场，返回 null 时沿用路由配置。</summary>
     public Func<RouteTransitionContext, IPageTransition?>? SelectTransition { get; set; }
 
+    private bool _wasDetached;
+
+    public RouterView() {
+        TransitionCompleted += OnOutletTransitionCompleted;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
+        _wasDetached = true;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
+        base.OnAttachedToVisualTree(e);
+        // 缓存的父页重新挂载时，Avalonia 会交换呈现器且不执行入场动画。
+        // 上次淡出留下的本地透明度为 0，必须在基类选好本次呈现器后清除。
+        if (_wasDetached) RestoreActivePresenter();
+    }
+
+    // 旧转场可能在出口重新挂载后才结束，把已重新启用的呈现器设为不可见。
+    private void OnOutletTransitionCompleted(object? sender, TransitionCompletedEventArgs e) {
+        if (_wasDetached && e.Source == this && e.HasRunToCompletion)
+            RestoreActivePresenter(onlyIfHidden: ReferenceEquals(e.To, Content));
+    }
+
+    /// <summary>只恢复当前出口接管的转场容器。</summary>
+    /// <param name="onlyIfHidden">正常转场结束时只处理被旧退场动画意外隐藏的容器。</param>
+    private void RestoreActivePresenter(bool onlyIfHidden = false) {
+        if (Content == null) return;
+        foreach (var entry in _presenters) {
+            if (!entry.TryGetTarget(out var presenter) || !ReferenceEquals(presenter.Content, Content)) continue;
+            if (onlyIfHidden && presenter.IsVisible) continue;
+            // 仅修复承载当前内容的呈现器，保留页面自身的可见性、透明度和模板样式。
+            if (!presenter.IsVisible) presenter.SetCurrentValue(IsVisibleProperty, true);
+            if (presenter.Opacity == 0) presenter.ClearValue(OpacityProperty);
+        }
+    }
+
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e) {
         base.OnAttachedToLogicalTree(e);
         Connect(Router.GetInstance(this));
@@ -76,7 +113,8 @@ public sealed class RouterView : TransitioningContentControl {
         // 否则同一个子控件会被新旧两个出口同时挂载。
         if (depth > 0) {
             var owner = _router.GetView(depth - 1, outlets[0].Outlet);
-            if (owner == null || !ancestors.Contains(owner)) return;
+            // 父记录可以直接使用 RouterView 作为其页面，此时出口自身就是父层的活动控件。
+            if (owner == null || owner != this && !ancestors.Contains(owner)) return;
         }
         if (depth == 0 && Outlet == "default" && _router.NavigationFeedback is { } feedback) {
             if (Content is RouteViewContext template) template.Release();

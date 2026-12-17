@@ -27,7 +27,7 @@ public static class GuideBook {
         new(Examples, "用户 1001", "/user/1001", "动态参数 缓存 活动记录", "/guide/parameters"),
         new(Examples, "用户 1002", "/user/1002?tab=活动", "动态参数 草稿", "/guide/loading"),
         new(Examples, "查询参数与历史", "/search?keyword=vue", "搜索 Push Replace Back Go", "/guide/navigation"),
-        new(Examples, "常规设置", "/settings/general", "动态注册 开关", "/guide/dynamic"),
+        new(Examples, "常规设置", "/settings", "动态注册 开关", "/guide/dynamic"),
         new(Examples, "权限管理", "/settings/admin", "导航守卫 权限", "/guide/guards"),
         new(Examples, "未知地址", "/missing", "404 兜底 Fallback", "/guide/matching")
     ];
@@ -36,9 +36,11 @@ public static class GuideBook {
     /// <param name="path">已匹配的路径，不含查询参数。</param>
     public static Topic Find(string path) {
         if (path == "/start") return Home;
+        // 先找精确地址，避免 /settings 的默认页遮住 /settings/admin 对应的独立章节。
+        if (All.FirstOrDefault(item => item.Path.Split('?')[0] == path) is { } exact) return exact;
         var topic = All.FirstOrDefault(item => {
             var root = item.Path.Split('?')[0];
-            return path == root || path.StartsWith(root + "/", StringComparison.Ordinal);
+            return path.StartsWith(root + "/", StringComparison.Ordinal);
         });
         if (topic != null) return topic;
         return path.StartsWith("/user/", StringComparison.Ordinal)
@@ -67,28 +69,28 @@ public static class GuideBook {
         Page("导航基础", "matching", "/missing"),
         Page("导航基础", "parameters", "/user/1002?tab=活动"),
         Page("导航基础", "nesting", "/workspace"),
-        Page("导航基础", "guards", "/settings/general"),
+        Page("导航基础", "guards", "/settings"),
         Page("导航基础", "hooks", "/user/1001/activity/logins"),
         Page("进阶用法", "loading", "/user/1001"),
-        Page("进阶用法", "dynamic", "/settings/general"),
+        Page("进阶用法", "dynamic", "/settings"),
         Page("进阶用法", "outlets", "/home?user=1002&project=101"),
-        Page("进阶用法", "ready", "/settings/general"),
+        Page("进阶用法", "ready", "/settings"),
         Page("进阶用法", "options", "/search?keyword=vue"),
         Page("源码解析", "architecture", "/user/1001/activity/logins"),
         Page("源码解析", "records", "/home"),
         Page("源码解析", "patterns", "/workspace"),
         Page("源码解析", "resolve", "/search?keyword=vue"),
-        Page("源码解析", "pipeline", "/settings/general"),
+        Page("源码解析", "pipeline", "/settings"),
         Page("源码解析", "activation", "/home"),
         Page("源码解析", "binding", "/user/1002?tab=活动"),
         Page("源码解析", "render", "/workspace"),
         Page("源码解析", "reactivity", "/user/1001/activity/logins"),
         Page("源码解析", "cache", "/user/1001"),
         Page("源码解析", "history", "/search?keyword=vue"),
-        Page("源码解析", "mutation", "/settings/general"),
+        Page("源码解析", "mutation", "/settings"),
         Page("源码解析", "generator", "/user/1001/activity/logins"),
         Page("调试与实战", "trace", "/workspace"),
-        Page("调试与实战", "troubleshooting", "/settings/general"),
+        Page("调试与实战", "troubleshooting", "/settings"),
         Page("参考手册", "api"),
         Page("参考手册", "aot")
     ];

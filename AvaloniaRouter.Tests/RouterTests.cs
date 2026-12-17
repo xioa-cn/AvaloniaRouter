@@ -4,6 +4,41 @@ namespace AvaloniaRouter.Tests;
 
 public class RouterTests
 {
+    [Fact]
+    public async Task DefaultPagesShareParentAddressAtAnyDepth() {
+        await using var router = Router.Create(b => {
+            b.Map("/").Name("Home");
+            b.Map("/Team/:id").Name("Team").Alias("/Org/:id").Strict().Sensitive().Children(two =>
+                two.Map("/").Name("Summary").Children(three =>
+                    three.Map("").Name("Detail").Children(four => {
+                        four.Map("/").Name("Section");
+                        four.Map("tasks").Name("Tasks");
+                        four.Map("/external").Name("External");
+                    })));
+        });
+        Assert.Equal("Home", router.Resolve("/").Name);
+        var route = router.Resolve("/Team/7?mode=edit#start");
+        Assert.Equal("Section", route.Name);
+        Assert.Equal(["Team", "Summary", "Detail", "Section"], route.Matched.Select(r => r.Name));
+        Assert.All(route.MatchedPaths, path => Assert.Equal("/Team/7", path));
+        Assert.Equal("/Team/7?mode=edit#start", route.FullPath);
+        Assert.Equal("7", router.Resolve("/Org/7").Params["id"]);
+        Assert.Throws<KeyNotFoundException>(() => router.Resolve("/Team/7/"));
+        Assert.Throws<KeyNotFoundException>(() => router.Resolve("/team/7"));
+        Assert.Equal("External", router.Resolve("/external").Name);
+        var named = new RouteLocation { Name = "Team", Params = { ["id"] = "42" } };
+        Assert.True((await router.PushAsync(named)).Succeeded);
+        Assert.Equal("Section", router.CurrentRoute.Name);
+        Assert.Equal(1, router.History.Count);
+        Assert.Equal("Tasks", (await router.PushAsync("/Team/42/tasks")).Route.Name);
+        Assert.Equal("Section", (await router.BackAsync()).Route.Name);
+        Assert.Throws<ArgumentException>(() => router.AddRoute("Team", new RouteRecord { Path = "" }));
+        Assert.True(router.RemoveRoute("Summary"));
+        Assert.Equal("Team", router.Resolve(named).Name);
+        using var page = router.AddRoute("Team", new RouteRecord { Path = "/", Name = "Replacement" });
+        Assert.Equal("Replacement", router.Resolve(named).Name);
+    }
+
     private static Router Create() => Router.Create(new RouterOptions
     {
         Routes =

@@ -18,7 +18,7 @@ public interface IRouteComponentFactory {
     /// <param name="key">注册服务时使用的非空键，保留键的原始类型。</param>
     /// <returns>解析的实例与释放责任。</returns>
     RouteInstance CreateKeyed([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type,
-        object key) => throw new NotSupportedException($"当前组件工厂不支持按键解析 {type}，服务键为“{key}”。");
+        object key) => throw new NotSupportedException(RouterMessages.Format(RouterMessage.UnsupportedKey, type, key));
 }
 
 /// <summary>一层页面及其全部出口使用的独立组件作用域，由页面负责异步释放。</summary>

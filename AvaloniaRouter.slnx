@@ -8,4 +8,5 @@
   <Project Path="AvaloniaRouter.Tests/AvaloniaRouter.Tests.csproj" />
   <Project Path="AvaloniaRouter.Benchmarks/AvaloniaRouter.Benchmarks.csproj" />
   <Project Path="eng/ApiBaseline/ApiBaseline.csproj" />
+  <Project Path="eng/DispatcherShutdown.Tests/DispatcherShutdown.Tests.csproj" />
 </Solution>

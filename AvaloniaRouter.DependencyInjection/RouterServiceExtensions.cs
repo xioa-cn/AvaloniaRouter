@@ -67,10 +67,10 @@ public static class RouterServiceExtensions {
         ArgumentNullException.ThrowIfNull(options);
         if (!Enum.IsDefined(policy)) throw new ArgumentOutOfRangeException(nameof(policy));
         services.TryAddScoped<PageOwner>();
+        RegisterHistory(services, key, pageScope);
         // 无键注册沿用普通 DI 接口，兼容不实现 IKeyedServiceProvider 的外部服务提供者。
         if (key == null) {
             services.TryAddScoped<IRouteComponentFactory>(sp => new ServiceComponentFactory(sp, policy == RouteServicePolicy.RequireRegistration));
-            services.TryAddScoped<IRouterHistory, MemoryHistory>();
             services.TryAddScoped<IRouteNavigator>(sp => sp.GetRequiredService<IRouter>());
             services.TryAddScoped<IRouteTable>(sp => sp.GetRequiredService<IRouter>());
             services.TryAddScoped<IRouteGuards>(sp => sp.GetRequiredService<IRouter>());
@@ -79,7 +79,8 @@ public static class RouterServiceExtensions {
         else {
             services.TryAddKeyedScoped<IRouteComponentFactory>(key,
                 (sp, _) => new ServiceComponentFactory(sp, policy == RouteServicePolicy.RequireRegistration));
-            services.TryAddKeyedScoped<IRouterHistory, MemoryHistory>(key);
+            // 仅注册键控窗口时，也要让误用无键构造参数的页面得到明确的键提示。
+            if (pageScope) services.TryAddScoped<IRouter>(sp => sp.GetRequiredService<PageOwner>().Borrow(null)!);
             services.TryAddKeyedScoped<IRouteNavigator>(key, (sp, k) => sp.GetRequiredKeyedService<IRouter>(k));
             services.TryAddKeyedScoped<IRouteTable>(key, (sp, k) => sp.GetRequiredKeyedService<IRouter>(k));
             services.TryAddKeyedScoped<IRouteGuards>(key, (sp, k) => sp.GetRequiredKeyedService<IRouter>(k));
@@ -88,8 +89,7 @@ public static class RouterServiceExtensions {
         return services;
 
         IRouter Create(IServiceProvider sp) {
-            var owner = sp.GetRequiredService<PageOwner>();
-            if (owner.Router != null && Equals(owner.Key, key)) return owner.Router;
+            if (sp.GetRequiredService<PageOwner>().Borrow(key) is { } borrowed) return borrowed;
             var routes = new RouteBuilder();
             configure(routes);
             var factory = Resolve<IRouteComponentFactory>(sp, key);
@@ -101,11 +101,39 @@ public static class RouterServiceExtensions {
             options(settings);
             if (pageScope) {
                 if (!ReferenceEquals(settings.ComponentFactory, factory))
-                    throw new InvalidOperationException("页面作用域需要从容器解析工厂，请按路由器键注册 IRouteComponentFactory。");
+                    throw new InvalidOperationException(RouterMessages.Format(RouterMessage.PageFactoryRequired));
                 settings.ComponentFactory = new PageScopeFactory(sp, key, factory);
             }
             return Router.Create(settings);
         }
+    }
+
+    // 窗口创建路由器时先创建历史，页面只借用已建好的历史。用私有键保留用户先注册的历史及其释放责任。
+    private static void RegisterHistory(IServiceCollection services, object? key, bool pageScope) {
+        var prior = services.LastOrDefault(d => d.ServiceType == typeof(IRouterHistory) && Equals(d.ServiceKey, key));
+        if (prior != null && !pageScope) return;
+        var privateKey = new object();
+        if (prior != null) {
+            var type = prior.IsKeyedService ? prior.KeyedImplementationType : prior.ImplementationType;
+            var instance = prior.IsKeyedService ? prior.KeyedImplementationInstance : prior.ImplementationInstance;
+            if (type != null)
+                services.Add(ServiceDescriptor.DescribeKeyed(typeof(IRouterHistory), privateKey, type, prior.Lifetime));
+            else if (instance is IRouterHistory history)
+                services.AddKeyedSingleton(privateKey, history);
+            else services.Add(ServiceDescriptor.DescribeKeyed(typeof(IRouterHistory), privateKey,
+                (sp, _) => prior.IsKeyedService ? prior.KeyedImplementationFactory!(sp, key) : prior.ImplementationFactory!(sp),
+                prior.Lifetime));
+            services.Remove(prior);
+        }
+        IRouterHistory History(IServiceProvider sp) {
+            var owner = sp.GetRequiredService<PageOwner>().Borrow(key);
+            if (owner == null && prior == null) return new MemoryHistory();
+            var actual = owner?.History ?? sp.GetRequiredKeyedService<IRouterHistory>(privateKey);
+            // DI 会跟踪工厂返回的 IDisposable，转发对象本身必须不可释放。
+            return actual is IDisposable or IAsyncDisposable ? new BorrowedHistory(actual) : actual;
+        }
+        if (key == null) services.AddScoped(History);
+        else services.AddKeyedScoped(key, (sp, _) => History(sp));
     }
 
     internal static T Resolve<T>(IServiceProvider services, object? key) where T : class =>
@@ -114,9 +142,16 @@ public static class RouterServiceExtensions {
     /// <summary>在窗口创建阶段立即验证路由表。失败时异步释放新作用域并向调用方抛出原异常。</summary>
     /// <param name="provider">根服务提供者。</param>
     /// <param name="key">可选路由器服务键。</param>
-    public static async ValueTask<RouterWindowScope> CreateRouterScopeAsync(this IServiceProvider provider, object? key = null) {
+    /// <param name="preload">返回窗口之前执行路由表的预加载与预热策略。</param>
+    /// <param name="cancellationToken">预热取消令牌。</param>
+    public static async ValueTask<RouterWindowScope> CreateRouterScopeAsync(this IServiceProvider provider, object? key = null,
+        bool preload = false, CancellationToken cancellationToken = default) {
         var scope = provider.CreateAsyncScope();
-        try { return new RouterWindowScope(scope, Resolve<IRouter>(scope.ServiceProvider, key)); }
+        try {
+            var router = Resolve<IRouter>(scope.ServiceProvider, key);
+            if (preload) await router.PreloadAsync(cancellationToken);
+            return new RouterWindowScope(scope, router);
+        }
         catch {
             await scope.DisposeAsync();
             throw;

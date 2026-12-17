@@ -27,10 +27,17 @@ public sealed partial class Router {
             : Task.FromResult(new NavigationResult(NavigationStatus.OutOfRange, CurrentRoute));
     }
 
+    // 同一地址可以命中不同的路由。记录和地址都重复才是环，地址持续变化时仍限制为 32 轮。
+    private sealed class RedirectTracker {
+        private readonly HashSet<(RouteDefinition Record, string FullPath)> _visited = [];
+        public bool CanResolve => _visited.Count < 32;
+        public bool Visit(RouteContext route) => _visited.Add((route.Records[^1], route.FullPath));
+    }
+
     private void EnsureNavigationAllowed() {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_committing)
-            throw new InvalidOperationException("路由提交期间禁止重入导航。请在守卫中返回重定向，或在 AfterEach 中发起下一次导航。");
+            throw new InvalidOperationException(RouterMessages.Format(RouterMessage.ReentrantNavigation));
     }
 
     // 在进入异步方法之前同步检查，防止 setter 或生命周期回调丢弃返回任务后看不到异常。
@@ -59,7 +66,7 @@ public sealed partial class Router {
         var to = from;
         RouteContext? original = null;
         LoadOptions? loading = null;
-        var visited = new HashSet<string>();
+        var redirects = new RedirectTracker();
         var created = new List<RoutePage>();
         var retired = new List<RoutePage>();
         NavigationResult result;
@@ -106,12 +113,14 @@ public sealed partial class Router {
         await ReleaseAsync(created.Concat(retired));
         activity?.SetTag("router.status", result.Status.ToString());
         if (result.Error != null) activity?.SetStatus(ActivityStatusCode.Error);
-        RouterDiagnostics.Navigation.Record(Stopwatch.GetElapsedTime(started).TotalMilliseconds,
+        var elapsed = Stopwatch.GetElapsedTime(started);
+        RouterDiagnostics.Publish(this, result.Status, elapsed);
+        RouterDiagnostics.Navigation.Record(elapsed.TotalMilliseconds,
             new KeyValuePair<string, object?>("status", result.Status.ToString()));
         return result;
 
         async Task<NavigationResult> RunAsync() {
-            for (var attempt = 0; attempt < 32; attempt++) {
+            while (redirects.CanResolve) {
                 token.ThrowIfCancellationRequested();
                 try {
                     to = Resolve(target);
@@ -123,7 +132,7 @@ public sealed partial class Router {
                     return new(NavigationStatus.NotFound, from, ex);
                 }
 
-                if (!visited.Add(to.FullPath)) return new(NavigationStatus.RedirectLoop, from);
+                if (!redirects.Visit(to)) return new(NavigationStatus.RedirectLoop, from);
                 to.RedirectedFrom = original;
                 to.HistoryDelta = delta;
                 to.IsReplace = replace;
@@ -166,7 +175,10 @@ public sealed partial class Router {
                 // 提交区间不包含 await，避免异步守卫回来后覆盖较新的导航。
                 _committing = true;
                 try {
+                    var initial = from.Matched.Count == 0;
+                    var previousEntry = delta.HasValue || initial && replace ? History.At(delta ?? 0) : null;
                     RouteBindings.ApplyParameters(bindings, () => History.Commit(to, replace, delta), ReportError);
+                    DesktopHistory.Committed(History, to, initial, previousEntry);
                     Commit(to, from, next, shared, delta, created, retired);
                 }
                 finally {
@@ -200,6 +212,7 @@ public sealed partial class Router {
         // 导航和预加载命中同一地址时等待正在运行的工厂，避免重复创建控件。
         await WaitForPreloadAsync(to, token);
         await Cache.PruneExpiredAsync();
+        await Cache.DiscardIncompatibleAsync(to);
         for (int i = shared; i < next.Length; i++) {
             token.ThrowIfCancellationRequested();
             var page = next[i];
@@ -233,9 +246,8 @@ public sealed partial class Router {
 
         return await Check(next.Skip(shared).SelectMany(page => page.Targets)
             .OfType<IBeforeRouteEnter>().Select(g => new CancellableRouteGuard(g.BeforeRouteEnterAsync))
-            .Concat(next.Skip(shared).Where(p => p.Record.Policy.Load.Enter != null)
-                .Select(p => new CancellableRouteGuard((target, origin, ct) =>
-                    p.Record.Policy.Load.Enter!(new(target, origin, p, ct)))))
+            .Concat(next.Skip(shared).SelectMany(p => p.Record.Policy.Load.Enter.Select(guard =>
+                new CancellableRouteGuard((target, origin, ct) => guard(new(target, origin, p, ct))))))
             .Concat(_resolve));
 
         async Task<NavigationGuardResult> Check(IEnumerable<CancellableRouteGuard> sequence) {
@@ -298,7 +310,7 @@ public sealed partial class Router {
             }
 
             if (!cacheable) retired.Add(page);
-            else if (Cache.Store(page) is { } oldest) retired.Add(oldest);
+            else Cache.Store(page, retired);
         }
 
         foreach (var property in new[]

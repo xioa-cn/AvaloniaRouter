@@ -15,11 +15,33 @@ public sealed record HistoryStateCodec(Func<object, string> Encode, Func<string,
 
 /// <summary>自定义历史与内存历史共用的序列化、校验和自动保存逻辑。</summary>
 public static class HistoryPersistence {
+    // 通过 At 一次性读取同一槽位的地址和记录名。全为匿名路由时省略名称数组。
+    internal static HistorySnapshot ExportEntries(IRouterHistory history) {
+        int index = history.Index;
+        var paths = new string[history.Count];
+        var names = new string?[paths.Length];
+        bool hasNames = false;
+        var descendants = new string[]?[paths.Length];
+        bool hasDescendants = false;
+        for (int i = 0; i < paths.Length; i++) {
+            var entry = history.At(i - index);
+            paths[i] = entry?.Path ?? throw new InvalidOperationException(RouterMessages.Format(RouterMessage.MissingHistoryPath));
+            names[i] = entry.Name;
+            hasNames |= entry.Name != null;
+            if (entry.DescendantPaths != null) {
+                hasDescendants = true;
+                descendants[i] = entry.DescendantPaths.ToArray();
+            }
+        }
+        return new(index, paths) { Names = hasNames ? names : null, DescendantPaths = hasDescendants ? descendants : null };
+    }
+
     /// <summary>导出历史及可选的业务状态，按物理槽位对齐重复地址。</summary>
     /// <param name="history">当前历史实现。</param>
     /// <param name="codec">状态编解码器，未提供时只保存地址。</param>
     public static HistorySnapshot Capture(this IRouterHistory history, HistoryStateCodec? codec = null) {
-        var snapshot = history.Export();
+        // 自定义 Export 可能返回上一次保存的位置，当前桌面记录必须具有更高优先级。
+        var snapshot = DesktopHistory.Attach(history, history is MemoryHistory ? ExportEntries(history) : history.Export());
         if (codec == null) return snapshot with { States = null };
         var states = new string?[snapshot.Paths.Length];
         for (int i = 0; i < states.Length; i++)
@@ -39,18 +61,51 @@ public static class HistoryPersistence {
     /// <param name="token">读取取消令牌。</param>
     public static async Task<HistorySnapshot> LoadAsync(Stream input, CancellationToken token = default) {
         var snapshot = await JsonSerializer.DeserializeAsync(input, HistoryJsonContext.Default.HistorySnapshot, token)
-            ?? throw new InvalidDataException("历史快照为空。");
+            ?? throw new InvalidDataException(RouterMessages.Format(RouterMessage.EmptySnapshot));
         Validate(snapshot);
         return snapshot;
     }
 
     private static void Validate(HistorySnapshot snapshot) {
         if (snapshot.Paths == null || snapshot.Paths.Any(path => string.IsNullOrEmpty(path) || path[0] != '/'))
-            throw new InvalidDataException("历史路径必须从根路径开始。");
+            throw new InvalidDataException(RouterMessages.Format(RouterMessage.InvalidPath));
         if (snapshot.Index < (snapshot.Paths.Length == 0 ? -1 : 0) || snapshot.Index >= snapshot.Paths.Length)
             throw new ArgumentOutOfRangeException(nameof(snapshot));
+        if (snapshot.Positions is { } positions && (positions.Length != snapshot.Paths.Length ||
+            positions.Any(p => p != null && (p.Offsets == null || p.Offsets.Values.Any(offset =>
+                offset == null || !double.IsFinite(offset.X) || !double.IsFinite(offset.Y))))))
+            throw new InvalidDataException(RouterMessages.Format(RouterMessage.InvalidPosition));
+        if (snapshot.Names != null && snapshot.Names.Length != snapshot.Paths.Length)
+            throw new InvalidDataException(RouterMessages.Format(RouterMessage.NameCount));
+        if (snapshot.DescendantPaths is { } descendants) {
+            if (descendants.Length != snapshot.Paths.Length)
+                throw new InvalidDataException(RouterMessages.Format(RouterMessage.RestoreOrder));
+            for (int i = 0; i < descendants.Length; i++) {
+                if (descendants[i] is { } chain && (snapshot.Names?[i] == null || chain.Length == 0 ||
+                    chain.Any(path => path == null)))
+                    throw new InvalidDataException(RouterMessages.Format(RouterMessage.RestoreOrder));
+            }
+        }
         if (snapshot.States != null && snapshot.States.Length != snapshot.Paths.Length)
-            throw new InvalidDataException("状态数量与历史地址数量不一致。");
+            throw new InvalidDataException(RouterMessages.Format(RouterMessage.StateCount));
+    }
+
+    /// <summary>自定义历史恢复地址和游标后，导入同一份快照中的桌面位置。</summary>
+    /// <param name="history">已恢复的历史实例。</param>
+    /// <param name="snapshot">与历史条目顺序一致的快照。</param>
+    /// <exception cref="InvalidDataException">地址、已保存的路由身份或顺序不一致，原有位置保持不变。</exception>
+    public static void RestorePositions(this IRouterHistory history, HistorySnapshot snapshot) {
+        Validate(snapshot);
+        if (history.Count != snapshot.Paths.Length || history.Index != snapshot.Index)
+            throw new InvalidDataException(RouterMessages.Format(RouterMessage.RestoreOrder));
+        // 全部槽位通过身份检查后才允许替换位置。先验证可以避免部分恢复污染原来的焦点和滚动状态。
+        for (int i = 0; i < snapshot.Paths.Length; i++) {
+            var entry = history.At(i - snapshot.Index);
+            if (entry == null || entry.Path != snapshot.Paths[i] ||
+                !entry.MatchesHistorySlot(snapshot.Names?[i], snapshot.DescendantPaths?[i]))
+                throw new InvalidDataException(RouterMessages.Format(RouterMessage.RestoreOrder));
+        }
+        DesktopHistory.Restore(history, snapshot.Positions ?? []);
     }
 
     /// <summary>复制完整历史项。自定义实现可在成功解码全部数据后一次性替换原记录及游标。</summary>
@@ -59,7 +114,9 @@ public static class HistoryPersistence {
     public static RouteLocation[] Entries(this HistorySnapshot snapshot, HistoryStateCodec? codec = null) {
         Validate(snapshot);
         return snapshot.Paths.Select((path, i) => new RouteLocation {
-            Path = path, State = snapshot.States?[i] is { } text ? codec?.Decode(text) : null
+            IsHistoryEntry = true, Path = path, Name = snapshot.Names?[i],
+            DescendantPaths = snapshot.DescendantPaths?[i]?.ToArray(),
+            State = snapshot.States?[i] is { } text ? codec?.Decode(text) : null
         }).ToArray();
     }
 
@@ -80,8 +137,13 @@ public static class HistoryPersistence {
     private sealed class Subscription : IAsyncDisposable {
         private readonly IDisposable _hook;
         private Task _pending = Task.CompletedTask;
+        private Action? _flush;
         public Subscription(IRouter router, Func<HistorySnapshot, Task> write, HistoryStateCodec? codec) {
             ArgumentNullException.ThrowIfNull(write);
+            // 用户可能只滚动当前页就关闭窗口。卸载时再取一次最终位置，沿用同一串行写入队列。
+            _flush = () => {
+                if (DesktopHistory.HasPositions(router.History)) _pending = Save(_pending, router.History.Capture(codec));
+            };
             _hook = router.AfterEach((_, _, failure) => {
                 if (failure != null) return;
                 _pending = Save(_pending, router.History.Capture(codec));
@@ -100,6 +162,7 @@ public static class HistoryPersistence {
         }
         public ValueTask DisposeAsync() {
             _hook.Dispose();
+            Interlocked.Exchange(ref _flush, null)?.Invoke();
             return new(_pending);
         }
     }

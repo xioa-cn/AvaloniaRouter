@@ -30,7 +30,7 @@ Hash                   line-8
 
 ## 2. 按名称反向生成路径
 
-`Resolve` 先判断 Name，存在时选择该名称对应的主 Pattern 并调用 Build。即使同时设置 Path，命名结果仍有优先权。如果显式传入非空 Path 且没有 Name，Params 不会替你替换字符串中的占位符。
+`Resolve` 先判断 Name，存在时选择该名称对应的主 Pattern 并调用 Build。普通导航即使同时设置 Path，命名结果仍有优先权。通过 RouteLocation.FromHistory 创建的历史项使用完整地址匹配，并按保存的最近具名记录及其后匿名子页的模板链筛选候选。默认子页每层都参与比较，具体示例见[历史游标与持久化](history.md)。如果显式传入非空 Path 且没有 Name，Params 不会替你替换字符串中的占位符。
 
 `Pattern.Build` 按模板段读取 ParamArrays 或 Params。非重复参数不能接收数组。重复参数如果传入字符串就先按斜杠拆分，传入数组则直接保留边界。每个元素分别调用 `Uri.EscapeDataString`，然后用真正的斜杠连接。
 

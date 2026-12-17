@@ -13,7 +13,7 @@ public sealed class ServiceComponentFactory(IServiceProvider provider, bool requ
     {
         var registered = requireRegistration ? provider.GetRequiredService(type) : provider.GetService(type);
         if (registered != null) return new(registered, OwnedByRouter: false);
-        System.Diagnostics.Trace.TraceWarning($"普通服务 {type} 未注册，正在使用 ActivatorUtilities 创建实例。");
+        System.Diagnostics.Trace.TraceWarning(RouterMessages.Format(RouterMessage.ActivatingService, type));
         // 仅兼容模式允许回退。容器没有跟踪这个实例，由路由器负责释放。
         return new(ActivatorUtilities.CreateInstance(provider, type));
     }

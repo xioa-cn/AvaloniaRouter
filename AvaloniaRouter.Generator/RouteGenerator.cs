@@ -13,6 +13,19 @@ namespace AvaloniaRouter.Generator;
 [Generator]
 public sealed class RouteGenerator : IIncrementalGenerator
 {
+    private static readonly DiagnosticDescriptor InvalidName = new DiagnosticDescriptor("AR001", "路由名称错误",
+        "路由名 {0} 必须是唯一且有效的 C# 方法名", "Routing", DiagnosticSeverity.Error, true);
+    private static readonly DiagnosticDescriptor InvalidPair = new DiagnosticDescriptor("AR002", "无法匹配路由页面",
+        "{0} 的路由配置无效。视图模型请使用 XxxViewModel 和 XxxView 命名或指定 View = typeof(页面)，仅控件可指定 ViewModel",
+        "Routing", DiagnosticSeverity.Error, true);
+    private static readonly DiagnosticDescriptor MissingParent = new DiagnosticDescriptor("AR003", "找不到父路由",
+        "父类型 {0} 必须在当前项目中标记 Route 特性", "Routing", DiagnosticSeverity.Error, true);
+    private static readonly DiagnosticDescriptor ParentCycle = new DiagnosticDescriptor("AR004", "父路由循环",
+        "路由 {0} 的父级链存在循环，请检查 Parent 配置", "Routing", DiagnosticSeverity.Error, true);
+    private static readonly DiagnosticDescriptor MissingController = new DiagnosticDescriptor("AR005", "缺少主控制器",
+        "路由 {0} 设置了 ControllerKey，请同时指定 ViewModel 或把 Route 标在视图模型上",
+        "Routing", DiagnosticSeverity.Error, true);
+
     /// <param name="context">Roslyn 提供的增量生成器上下文。</param>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
@@ -35,6 +48,12 @@ public sealed class RouteGenerator : IIncrementalGenerator
                 var name = route.NamedArguments.FirstOrDefault(p => p.Key == "Name").Value.Value as string ?? type.Name;
                 var model = route.NamedArguments.FirstOrDefault(p => p.Key == "ViewModel").Value.Value as INamedTypeSymbol;
                 var view = route.NamedArguments.FirstOrDefault(p => p.Key == "View").Value.Value as INamedTypeSymbol;
+                var module = TypeArgument(route, "ComponentModule");
+                if (module != null && (IsControl(type) || view != null || Argument(route, "ComponentKey").Value != null))
+                {
+                    ReportPairError(output, type);
+                    continue;
+                }
                 if (IsControl(type))
                 {
                     if (view != null)
@@ -46,8 +65,8 @@ public sealed class RouteGenerator : IIncrementalGenerator
                 }
                 else
                 {
-                    view ??= FindView(type);
-                    if (model != null || view == null || !IsControl(view))
+                    if (module == null) view ??= FindView(type);
+                    if (model != null || (module == null && (view == null || !IsControl(view))))
                     {
                         ReportPairError(output, type);
                         continue;
@@ -56,8 +75,7 @@ public sealed class RouteGenerator : IIncrementalGenerator
                 }
                 if (!SyntaxFacts.IsValidIdentifier(name) || name is "Routes" or "MapGenerated" || !names.Add(name))
                 {
-                    output.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor("AR001", "路由名称错误",
-                        "路由名 {0} 必须是唯一且有效的 C# 方法名", "Routing", DiagnosticSeverity.Error, true),
+                    output.ReportDiagnostic(Diagnostic.Create(InvalidName,
                         type.Locations.FirstOrDefault(), name));
                     continue;
                 }
@@ -65,21 +83,21 @@ public sealed class RouteGenerator : IIncrementalGenerator
                 var parent = route.NamedArguments.FirstOrDefault(p => p.Key == "Parent").Value.Value as INamedTypeSymbol;
                 var controllerKey = route.NamedArguments.FirstOrDefault(p => p.Key == "ControllerKey").Value.Value as string;
                 var componentKey = route.NamedArguments.FirstOrDefault(p => p.Key == "ComponentKey").Value.Value as string;
-                if (model == null && controllerKey != null)
+                if ((model == null && controllerKey != null) || attributes.Any(a =>
+                    a.AttributeClass?.ToDisplayString() == "AvaloniaRouter.RouteOutletAttribute" &&
+                    Argument(a, "ControllerKey").Value != null && TypeArgument(a, "ViewModel") == null))
                 {
-                    output.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor("AR005", "缺少主控制器",
-                        "路由 {0} 设置了 ControllerKey，请同时指定 ViewModel 或把 Route 标在视图模型上",
-                        "Routing", DiagnosticSeverity.Error, true), type.Locations.FirstOrDefault(), name));
+                    output.ReportDiagnostic(Diagnostic.Create(MissingController, type.Locations.FirstOrDefault(), name));
                     continue;
                 }
                 // 显式生成命名参数，防止字符串键被当成命名出口或实例。
                 var mapping = new StringBuilder(".Map(").Append(Literal(path)).Append(")");
                 if (model != null) mapping.Append(".Controller<").Append(model.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
                     .Append(">(").Append(controllerKey == null ? "" : "key: " + Literal(controllerKey)).Append(")");
-                mapping.Append(componentKey == null ? ".Component<" : ".KeyedComponent<")
-                    .Append(view.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
-                    .Append(">(").Append(componentKey == null ? "" : Literal(componentKey))
-                    .Append(").Name(").Append(Literal(name)).Append(")");
+                if (module != null) mapping.Append(".ComponentModule<").Append(module).Append(">()");
+                else AppendView(mapping, view!.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), componentKey, null);
+                mapping.Append(".Name(").Append(Literal(name)).Append(")");
+                AppendOptions(mapping, route);
                 var preloadPath = route.NamedArguments.FirstOrDefault(p => p.Key == "PreloadPath").Value.Value as string;
                 var mode = route.NamedArguments.FirstOrDefault(p => p.Key == "LoadMode").Value;
                 if (preloadPath != null) mapping.Append(".Preload(").Append(Literal(preloadPath)).Append(")");
@@ -87,8 +105,12 @@ public sealed class RouteGenerator : IIncrementalGenerator
                 foreach (var a in attributes)
                 {
                     if (a.AttributeClass?.ToDisplayString() == "AvaloniaRouter.KeepAliveAttribute" && a.ConstructorArguments.Length == 1)
-                        mapping.Append(".KeepAlive((global::AvaloniaRouter.CacheMode)")
-                            .Append(a.ConstructorArguments[0].Value).Append(")");
+                        AppendCache(mapping, a);
+                    if (a.AttributeClass?.ToDisplayString() == "AvaloniaRouter.RouteOutletAttribute" && a.ConstructorArguments.Length == 2)
+                        AppendOutlet(mapping, a);
+                    if (a.AttributeClass?.ToDisplayString() == "AvaloniaRouter.BeforePageEnterAttribute" &&
+                        a.ConstructorArguments.FirstOrDefault().Value is INamedTypeSymbol guard)
+                        mapping.Append(".BeforePageEnter<").Append(guard.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).Append(">()");
                     if (a.AttributeClass?.ToDisplayString() == "AvaloniaRouter.RouteMetaAttribute" && a.ConstructorArguments.Length == 2)
                         mapping.Append(".Meta(").Append(a.ConstructorArguments[0].ToCSharpString())
                             .Append(", ").Append(a.ConstructorArguments[1].ToCSharpString()).Append(")");
@@ -103,23 +125,34 @@ public sealed class RouteGenerator : IIncrementalGenerator
                 if (node.Parent == null) continue;
                 if (!nodes.TryGetValue(node.Parent, out var parent))
                 {
-                    output.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor("AR003", "找不到父路由",
-                        "父类型 {0} 必须在当前项目中标记 Route 特性", "Routing", DiagnosticSeverity.Error, true),
+                    output.ReportDiagnostic(Diagnostic.Create(MissingParent,
                         pair.Key.Locations.FirstOrDefault(), node.Parent.Name));
-                    return;
+                    continue;
                 }
                 parent.Children.Add(node);
             }
             foreach (var node in nodes.Values.Where(n => n.Parent == null))
                 WriteTree(node, "", 0, registrations, factories);
 
-            // 每个节点最多一个父级。存在父级但无法从根抵达，说明父链中有循环。
+            // 缺失父级的后代和指向环的普通节点都不是环成员。只报告父链中实际重复的部分。
+            var checkedNodes = new HashSet<RouteNode>();
             foreach (var pair in nodes.Where(p => !p.Value.Written))
             {
-                output.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor("AR004", "父路由循环",
-                    "路由 {0} 的父级链存在循环，请检查 Parent 配置", "Routing", DiagnosticSeverity.Error, true),
-                    pair.Key.Locations.FirstOrDefault(), pair.Value.Name));
-                return;
+                var chain = new List<INamedTypeSymbol>();
+                var current = pair.Key;
+                while (nodes.TryGetValue(current, out var node) && node.Parent != null)
+                {
+                    if (!checkedNodes.Add(node))
+                    {
+                        var first = chain.FindIndex(t => SymbolEqualityComparer.Default.Equals(t, current));
+                        if (first >= 0)
+                            foreach (var member in chain.Skip(first))
+                                output.ReportDiagnostic(Diagnostic.Create(ParentCycle, member.Locations.FirstOrDefault(), nodes[member].Name));
+                        break;
+                    }
+                    chain.Add(current);
+                    current = node.Parent;
+                }
             }
 
             output.AddSource("Routes.g.cs", SourceText.From(
@@ -127,6 +160,67 @@ public sealed class RouteGenerator : IIncrementalGenerator
                 "internal static class Routes\n{\n    internal static void MapGenerated(this global::AvaloniaRouter.RouteBuilder routes)\n    {\n" +
                 registrations + "    }\n" + factories + "}\n", Encoding.UTF8));
         });
+    }
+
+    private static TypedConstant Argument(AttributeData data, string name) =>
+        data.NamedArguments.FirstOrDefault(p => p.Key == name).Value;
+
+    private static string? TypeArgument(AttributeData data, string name) =>
+        (Argument(data, name).Value as INamedTypeSymbol)?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+    // 仅输出明确出现的命名参数。未声明 Strict/Sensitive 时必须继承路由器全局设置。
+    private static void AppendOptions(StringBuilder code, AttributeData route)
+    {
+        foreach (var option in new[] { "Strict", "Sensitive" })
+            if (Argument(route, option).Value is bool enabled)
+                code.Append(".").Append(option).Append(enabled ? "(true)" : "(false)");
+        var aliases = Argument(route, "Alias");
+        if (aliases.Kind == TypedConstantKind.Array && !aliases.IsNull)
+            code.Append(".Alias(").Append(string.Join(", ", aliases.Values.Select(v => v.ToCSharpString()))).Append(")");
+        foreach (var option in new[] { "Transition", "LeaveTransition" })
+            if (TypeArgument(route, option) is string transition)
+                code.Append(".").Append(option).Append("(new ").Append(transition).Append("())");
+        foreach (var option in new[] { "Pending", "ErrorView" })
+            if (TypeArgument(route, option) is string view)
+                code.Append(".").Append(option).Append("(static ctx => new ").Append(view).Append(" { DataContext = ctx })");
+        if (Argument(route, "RetryLoad").Value != null || Argument(route, "RetryDelayMilliseconds").Value != null)
+            code.Append(".RetryLoad(").Append(Argument(route, "RetryLoad").Value ?? 0).Append(", global::System.TimeSpan.FromMilliseconds(")
+                .Append(Argument(route, "RetryDelayMilliseconds").Value ?? 0).Append("))");
+    }
+
+    private static void AppendCache(StringBuilder code, AttributeData cache)
+    {
+        code.Append(".KeepAlive((global::AvaloniaRouter.CacheMode)").Append(cache.ConstructorArguments[0].Value).Append(")");
+        var ttl = Argument(cache, "TtlSeconds").Value;
+        var quota = Argument(cache, "Quota").Value;
+        if (ttl != null || quota != null)
+            code.Append(".Cache(new global::AvaloniaRouter.RouteCacheRule(")
+                .Append(ttl == null ? "null" : "global::System.TimeSpan.FromSeconds(" + ttl + ")")
+                .Append(", ").Append(quota ?? "null").Append("))");
+    }
+
+    private static void AppendView(StringBuilder code, string view, string? key, string? outlet)
+    {
+        code.Append(key == null ? ".Component<" : ".KeyedComponent<").Append(view).Append(">(");
+        if (key != null) code.Append(Literal(key));
+        if (outlet != null) code.Append(key == null ? "" : ", ").Append(outlet);
+        code.Append(")");
+    }
+
+    private static void AppendOutlet(StringBuilder code, AttributeData outlet)
+    {
+        if (outlet.ConstructorArguments[1].Value is not INamedTypeSymbol view) return;
+        var name = outlet.ConstructorArguments[0].ToCSharpString();
+        var model = TypeArgument(outlet, "ViewModel");
+        if (model != null)
+        {
+            code.Append(".Outlet(").Append(name).Append(", slot => slot.Controller<").Append(model).Append(">(");
+            if (Argument(outlet, "ControllerKey").Value is string key) code.Append("key: ").Append(Literal(key));
+            code.Append(")");
+        }
+        AppendView(code, view.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+            Argument(outlet, "ComponentKey").Value as string, model == null ? name : null);
+        if (model != null) code.Append(")");
     }
 
     private sealed class RouteNode(string name, string path, INamedTypeSymbol? parent, string mapping)
@@ -148,8 +242,7 @@ public sealed class RouteGenerator : IIncrementalGenerator
     private static void WriteTree(RouteNode node, string parentPath, int depth, StringBuilder registrations, StringBuilder factories)
     {
         node.Written = true;
-        var path = node.Path.StartsWith("/", System.StringComparison.Ordinal)
-            ? node.Path : parentPath.TrimEnd('/') + "/" + node.Path;
+        var path = RoutePath.Combine(parentPath, node.Path);
         WriteFactory(factories, node.Name, path);
         var indent = new string(' ', 8 + depth * 4);
         registrations.Append(indent).Append(depth == 0 ? "routes" : "level" + depth).Append(node.Mapping);
@@ -185,9 +278,7 @@ public sealed class RouteGenerator : IIncrementalGenerator
     }
 
     private static void ReportPairError(SourceProductionContext output, INamedTypeSymbol type) =>
-        output.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor("AR002", "无法匹配路由页面",
-            "{0} 的路由配置无效。视图模型请使用 XxxViewModel 和 XxxView 命名或指定 View = typeof(页面)，仅控件可指定 ViewModel",
-            "Routing", DiagnosticSeverity.Error, true), type.Locations.FirstOrDefault(), type.Name));
+        output.ReportDiagnostic(Diagnostic.Create(InvalidPair, type.Locations.FirstOrDefault(), type.Name));
 
     /// <summary>必填参数排在可选参数前，纯数字约束生成 int 参数，其余按字符串处理。</summary>
     /// <param name="code">生成方法的输出缓冲区。</param>

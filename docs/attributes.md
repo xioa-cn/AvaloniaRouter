@@ -63,6 +63,41 @@ var result = await router.Replace(target);
 
 在 IDE 的分析器节点查找 `Routes.g.cs`。找不到页面、生成方法名称冲突或父路由循环时，参照源码解析第 13 章的诊断表。
 
+## 在模型上声明加载、转场与命名出口
+
+```csharp
+[Route("/reports/:id", Name = "Report", Alias = new[] { "/r/:id" },
+    Sensitive = true, Strict = false, ComponentModule = typeof(ReportModule),
+    Transition = typeof(EnterEffect), LeaveTransition = typeof(ExitEffect),
+    Pending = typeof(LoadingView), ErrorView = typeof(LoadFailedView),
+    RetryLoad = 2, RetryDelayMilliseconds = 250)]
+[KeepAlive(CacheMode.ByPath, TtlSeconds = 120, Quota = 3)]
+[RouteOutlet("tools", typeof(ToolsView), ComponentKey = "toolbar")]
+[RouteOutlet("info", typeof(InfoView), ViewModel = typeof(InfoViewModel))]
+[BeforePageEnter(typeof(ReportGuard))]
+public sealed class ReportViewModel
+{
+    [RouteParam("id")] public int Id { get; set; }
+}
+
+public sealed class ReportGuard : IRoutePageGuard
+{
+    public static Task<NavigationGuardResult> BeforePageEnterAsync(RouteEnterContext context)
+    {
+        var vm = context.Controller<ReportViewModel>();
+        var id = context.To.GetParam<int>("id");
+        return Task.FromResult(vm != null && id > 0
+            ? NavigationGuard.Allow() : NavigationGuard.Cancel());
+    }
+}
+```
+
+ReportModule 实现 IRouteViewModule，生成代码调用 `ComponentModule<ReportModule>()`。它与 View、ComponentKey 互斥。普通控件和控制器仍可从容器按键解析，示例需按 toolbar 注册 ToolsView。命名出口只提供 View 时保留其自身数据上下文。指定 ViewModel 后，生成器改用 Outlet 注册独立控制器，ControllerKey 选择该控制器的服务键。
+
+EnterEffect 和 ExitEffect 是提供公开无参构造的 IPageTransition。加载和错误控件也需要无参构造，生成器直接 new，并分别把目标 RouteContext、RouteLoadError 设为 DataContext。需要构造参数或筛选重试异常时可用链式委托。静态守卫可重复声明，按声明顺序执行。此阶段真实 VM 已存在，参数尚未提交，读取本次输入应使用 context.To。
+
+Strict 和 Sensitive 只有显式出现才会覆盖全局规则。TtlSeconds 必须为正数，Quota 允许零。示例按实际路径分别保留至多三个离屏报告，每个最多保留两分钟。
+
 <!-- repository-links -->
 
 ---

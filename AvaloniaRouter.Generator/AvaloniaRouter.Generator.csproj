@@ -1,5 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot">
   <PropertyGroup>
+    <!-- 生成器由 Roslyn 在编译时加载，不能继承宿主应用的原生发布开关。 -->
+    <PublishAot>false</PublishAot>
     <TargetFramework>netstandard2.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <IsPackable>true</IsPackable>
@@ -11,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <Compile Include="../AvaloniaRouter/Matching/RoutePath.cs" Link="RoutePath.cs" />
     <Compile Include="../AvaloniaRouter/Extensions/AddressFields.cs" Link="AddressFields.cs" />
     <AdditionalFiles Include="AnalyzerReleases.Shipped.md;AnalyzerReleases.Unshipped.md" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" PrivateAssets="all"/>

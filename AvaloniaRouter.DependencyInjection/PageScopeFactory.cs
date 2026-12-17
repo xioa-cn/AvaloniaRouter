@@ -11,6 +11,25 @@ namespace Microsoft.Extensions.DependencyInjection;
 internal sealed class PageOwner {
     public object? Key { get; set; }
     public IRouter? Router { get; set; }
+
+    internal IRouter? Borrow(object? requestedKey) {
+        if (Router == null || Equals(Key, requestedKey)) return Router;
+        throw new InvalidOperationException(Key == null
+            ? RouterMessages.Format(RouterMessage.UnkeyedOwner)
+            : RouterMessages.Format(RouterMessage.KeyedOwner, Key));
+    }
+}
+
+/// <summary>只转发历史操作，不转移底层历史的所有权。</summary>
+internal sealed class BorrowedHistory(IRouterHistory history) : IRouterHistory {
+    public int Index => history.Index;
+    public int Count => history.Count;
+    public RouteLocation? Current => history.Current;
+    public RouteLocation? At(int delta) => history.At(delta);
+    public void Commit(RouteContext route, bool replace, int? delta) => history.Commit(route, replace, delta);
+    public HistorySnapshot Export() => history.Export();
+    public Task SaveAsync(Stream output, CancellationToken cancellationToken = default) =>
+        history.SaveAsync(output, cancellationToken);
 }
 
 /// <summary>页面进入缓存后保留子作用域，直到页面淘汰、加载失败或窗口关闭。</summary>

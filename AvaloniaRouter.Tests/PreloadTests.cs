@@ -113,7 +113,7 @@ public sealed partial class ControlTests {
         var router = model.Router;
         await model.InitializeAsync();
         Assert.True(router.Cache.Contains("/user/1001"));
-        Assert.True(router.Cache.Contains("/settings/general"));
+        Assert.True(router.Cache.Contains("/settings"));
         Assert.False(router.Cache.Contains("/settings/admin"));
         Assert.Equal(1, router.History.Count);
         Assert.IsType<HomeView>(router.GetView());

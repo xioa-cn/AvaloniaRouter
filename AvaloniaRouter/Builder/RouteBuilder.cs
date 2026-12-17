@@ -21,7 +21,7 @@ public sealed class RouteBuilder {
     }
 
     /// <summary>注册路径。通过 Controller 指定模型，省略时沿用父级数据上下文。</summary>
-    /// <param name="path">完整路径模板或子路由的相对路径。</param>
+    /// <param name="path">顶层 / 表示应用首页，子级 / 和空字符串都表示本级首页，其他相对路径追加到父路径。</param>
     public RouteRecordBuilder Map(string path) => Add(new() { Path = path });
 
     /// <summary>注册重定向，不为中间地址增加历史记录。</summary>
@@ -58,8 +58,8 @@ public sealed class ModelRouteBuilder<TModel>(RouteRecord record) : RouteBuilder
         // 只取表达式携带的属性信息，不调用 Compile，不生成动态代码。
         if (property.Body is not MemberExpression { Member: PropertyInfo info } member ||
             member.Expression != property.Parameters[0] || info.SetMethod?.IsPublic != true || info.GetMethod?.IsPublic != true)
-            throw new ArgumentException("请选择主控制器上可公开读写的属性。", nameof(property));
-        if (Record.Props.Any(p => p.Property == info)) throw new ArgumentException($"属性 {info.Name} 已映射。");
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.InvalidProperty), nameof(property));
+        if (Record.Props.Any(p => p.Property == info)) throw new ArgumentException(RouterMessages.Format(RouterMessage.DuplicateMapping, info.Name));
         Record.Props.Add(new(info, route => value(route)));
         return this;
     }
@@ -127,7 +127,7 @@ public abstract partial class RouteBuilderBase<TSelf>(RouteRecord record) where 
     /// <param name="configure">在该出口配置 Controller、Component、Props 和子控制器。</param>
     public TSelf Outlet(string name, Action<RouteRecordBuilder> configure) {
         EnsureAvailable(name);
-        if (name == "default") throw new ArgumentException("请直接在路由上配置默认出口。", nameof(name));
+        if (name == "default") throw new ArgumentException(RouterMessages.Format(RouterMessage.DefaultOutlet), nameof(name));
         var outlet = new RouteRecord { Path = record.Path };
         configure(new RouteRecordBuilder(outlet));
         RouteViews.ValidateOutlet(outlet);

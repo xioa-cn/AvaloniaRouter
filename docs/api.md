@@ -155,6 +155,21 @@
 | IRouter.DisposeAsync | 取消并等待导航、预加载和清理，重置活动状态并释放资源 |
 | IRouteComponentFactory.Create / CreateKeyed | 返回 RouteInstance，OwnedByRouter 决定释放责任 |
 
+## 标题层级、反馈和资源替换
+
+`route.ParentTitle` 返回直属父记录声明的标题。`route.Breadcrumbs` 按 Matched 顺序给出 Title、Path、Name 和 IsCurrent。Path 来自填好参数的 MatchedPaths，不含查询和锚点。标题缺省时先用名称，再用路径。父页和默认子页可能共享路径，必要时按 Name 导航。
+
+```csharp
+foreach (var item in router.CurrentRoute.Breadcrumbs)
+    Console.WriteLine($"{item.Title}  {item.Path}");
+
+RouterMessages.Translate = (id, culture) =>
+    culture.TwoLetterISOLanguageName == "en" && id == RouterMessage.UnknownPath
+        ? "No route matches {0}." : null;
+```
+
+Translate 是应用级资源入口，通常只在启动时设置一次。也可返回 `resources.GetString(id.ToString(), culture)`。模板参数从 0 开始，RouterMessage 的 XML 注释列出了每个默认模板。未提供翻译或格式错误时回退到内置中文。路由器自己的运行时异常、DI 提示和耗时面板使用这个入口，编译期诊断及第三方抛出的异常保持原始消息。
+
 <!-- repository-links -->
 
 ---

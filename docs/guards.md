@@ -128,6 +128,10 @@ routes.Map("/edit/:id").Controller<EditorViewModel>().Component<EditorView>()
 
 BeforePageEnter 位于页面接口进入守卫之后、全局 BeforeResolve 之前。`ctx.Views` 提供实际控件，`ctx.Controller<T>("tools")` 可读取指定出口的控制器。参数仍未写入，请从 To 取本次目标值。新建、从缓存重新进入和首次领取预加载页都可以触发，原地复用请使用更新守卫。守卫中的业务副作用不会随参数绑定回滚。
 
+## 直接调用接口时选择重载
+
+IBeforeRouteLeave、IBeforeRouteUpdate 和 IBeforeRouteEnter 都由路由器调用三参版本，传入本次导航的 CancellationToken。三参默认实现会转发到旧的双参实现。若模型只实现了三参方法，直接调用双参接口方法会抛出 NotSupportedException。编写测试或手动调用时使用 `await guard.BeforeRouteLeaveAsync(to, from, CancellationToken.None)`。异步对话框也应在收到令牌取消时主动关闭。
+
 <!-- repository-links -->
 
 ---

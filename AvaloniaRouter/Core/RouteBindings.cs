@@ -29,9 +29,9 @@ internal sealed class RouteBindings {
             var query = property.GetCustomAttribute<RouteQueryAttribute>();
             if (param == null && query == null) continue;
             if (param != null && query != null)
-                throw new InvalidOperationException($"属性 {property.Name} 不能同时绑定路径参数和查询参数。");
+                throw new InvalidOperationException(RouterMessages.Format(RouterMessage.ConflictingBinding, property.Name));
             if (property.SetMethod?.IsPublic != true || property.GetMethod?.IsPublic != true || property.GetIndexParameters().Length != 0)
-                throw new InvalidOperationException($"属性 {property.Name} 必须是公开可读写的非索引属性。");
+                throw new InvalidOperationException(RouterMessages.Format(RouterMessage.InvalidBinding, property.Name));
             _bindings.Add((instance, property, param?.Name ?? query?.Name ?? property.Name, query != null,
                 property.GetValue(instance)));
         }

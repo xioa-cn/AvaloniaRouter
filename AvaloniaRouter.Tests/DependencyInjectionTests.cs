@@ -72,7 +72,8 @@ public sealed partial class ControlTests {
         }
     }
 
-    public sealed class ScopedPageModel(IRouter router, PageDependency dependency) : IDisposable {
+    public sealed class ScopedPageModel(IRouter router, IRouterHistory history, PageDependency dependency) : IDisposable {
+        public IRouterHistory History => history;
         public IRouter Router => router;
         public PageDependency Dependency => dependency;
         public int Disposals { get; private set; }
@@ -106,6 +107,7 @@ public sealed partial class ControlTests {
         Assert.Same(view.Dependency, Assert.IsType<ScopedView>(router.GetView(outlet: "side")).Dependency);
         Assert.NotSame(view.Dependency, window.Services.GetRequiredService<PageDependency>());
         Assert.Same(router.History, first.Router.History);
+        Assert.Same(router.History, first.History);
         Assert.True((await first.Router.Push("/home")).Succeeded);
         Assert.Equal("/home", router.CurrentRoute.Path);
         Assert.Equal(0, first.Disposals);
@@ -125,7 +127,8 @@ public sealed partial class ControlTests {
         Assert.Equal(1, first.Disposals);
     });
 
-    public sealed class KeyedPageModel([FromKeyedServices("app")] IRouter router, PageDependency dependency) {
+    public sealed class KeyedPageModel([FromKeyedServices("app")] IRouter router, [FromKeyedServices("app")] IRouterHistory history, PageDependency dependency) {
+        public IRouterHistory History => history;
         public IRouter Router => router;
         public PageDependency Dependency => dependency;
     }
@@ -156,6 +159,7 @@ public sealed partial class ControlTests {
         Assert.True((await router.Push("/ok")).Succeeded);
         var model = Assert.IsType<KeyedPageModel>(router.GetView()?.DataContext);
         Assert.Same(router.History, model.Router.History);
+        Assert.Same(router.History, model.History);
         Assert.Same(dependencies[2], model.Dependency);
         Assert.Equal(0, model.Dependency.Disposals);
     });

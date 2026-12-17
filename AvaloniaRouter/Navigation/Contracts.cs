@@ -62,12 +62,14 @@ public sealed class RouteGuardCollection : System.Collections.ObjectModel.Collec
     }
 }
 
+/// <remarks>路由器统一调用含取消令牌的三参方法，默认转发至双参实现。
+/// 只实现三参方法时，直接调用双参方法会抛出 NotSupportedException。无取消需求时请传 CancellationToken.None。</remarks>
 public interface IBeforeRouteLeave {
     /// <summary>检查是否允许离开页面。</summary>
     /// <param name="to">待进入的目标快照。</param>
     /// <param name="from">当前生效的快照。</param>
     Task<NavigationGuardResult> BeforeRouteLeaveAsync(RouteContext to, RouteContext from) =>
-        throw new NotSupportedException("请实现 BeforeRouteLeaveAsync 的双参数或含取消令牌重载。");
+        throw new NotSupportedException(RouterMessages.Format(RouterMessage.LeaveGuard));
 
     /// <summary>导航时优先调用此重载。仅实现原双参数方法也可正常使用。</summary>
     /// <param name="to">待进入的目标快照。</param>
@@ -77,12 +79,14 @@ public interface IBeforeRouteLeave {
         CancellationToken cancellationToken) => BeforeRouteLeaveAsync(to, from);
 }
 
+/// <remarks>路由器统一调用含取消令牌的三参方法，默认转发至双参实现。
+/// 只实现三参方法时，直接调用双参方法会抛出 NotSupportedException。无取消需求时请传 CancellationToken.None。</remarks>
 public interface IBeforeRouteUpdate {
     /// <summary>检查复用页面时的参数变化。</summary>
     /// <param name="to">待进入的目标快照。</param>
     /// <param name="from">当前生效的快照。</param>
     Task<NavigationGuardResult> BeforeRouteUpdateAsync(RouteContext to, RouteContext from) =>
-        throw new NotSupportedException("请实现 BeforeRouteUpdateAsync 的双参数或含取消令牌重载。");
+        throw new NotSupportedException(RouterMessages.Format(RouterMessage.UpdateGuard));
 
     /// <summary>导航时优先调用此重载。仅实现原双参数方法也可正常使用。</summary>
     /// <param name="to">待进入的目标快照。</param>
@@ -92,12 +96,14 @@ public interface IBeforeRouteUpdate {
         CancellationToken cancellationToken) => BeforeRouteUpdateAsync(to, from);
 }
 
+/// <remarks>路由器统一调用含取消令牌的三参方法，默认转发至双参实现。
+/// 只实现三参方法时，直接调用双参方法会抛出 NotSupportedException。无取消需求时请传 CancellationToken.None。</remarks>
 public interface IBeforeRouteEnter {
     /// <summary>检查是否允许进入刚加载的页面。</summary>
     /// <param name="to">待进入的目标快照。</param>
     /// <param name="from">当前生效的快照。</param>
     Task<NavigationGuardResult> BeforeRouteEnterAsync(RouteContext to, RouteContext from) =>
-        throw new NotSupportedException("请实现 BeforeRouteEnterAsync 的双参数或含取消令牌重载。");
+        throw new NotSupportedException(RouterMessages.Format(RouterMessage.EnterGuard));
 
     /// <summary>导航时优先调用此重载。仅实现原双参数方法也可正常使用。</summary>
     /// <param name="to">待进入的目标快照。</param>
@@ -139,8 +145,6 @@ public interface IRouteDeactivated {
 
 /// <summary>每个窗口或作用域持有自己的路由器。导航及路由表变更应在 UI 线程发起。</summary>
 public interface IRouter : IRouteNavigator, IRouteTable, IRouteGuards, IAsyncDisposable {
-    /// <summary>根出口展示的临时加载或错误内容。</summary>
-    Control? NavigationFeedback => null;
     RouteCache Cache { get; }
     IRouterHistory History { get; }
     ICommand BackCommand { get; }
@@ -166,6 +170,9 @@ public interface IRouter : IRouteNavigator, IRouteTable, IRouteGuards, IAsyncDis
 
 /// <summary>面向页面和命令的导航能力，不包含路由表修改、服务释放或窗口安装。</summary>
 public interface IRouteNavigator : INotifyPropertyChanged {
+    /// <summary>根出口展示的临时加载或错误内容。</summary>
+    Control? NavigationFeedback => null;
+
     RouteContext CurrentRoute { get; }
     bool CanGoBack { get; }
     bool CanGoForward { get; }

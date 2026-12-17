@@ -120,7 +120,8 @@ public sealed partial class ControlTests {
             window.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
             Assert.False(model.NoMatches);
             search.Text = "irouterhistory";
-            Assert.Equal(["/guide/options", "/guide/history"], model.Sections.SelectMany(group => group.Items).Select(t => t.Path));
+            Assert.Equal(["/guide/di", "/guide/options", "/guide/history"], model.Sections.SelectMany(group => group.Items).Select(t => t.Path));
+            search.Text = "irouterhistory 进阶用法";
             window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             Assert.Equal("/guide/options", model.Router.CurrentRoute.Path);

@@ -25,7 +25,7 @@ internal sealed class RouteDefinition {
     /// <param name="cachePolicy">每条注册记录仅计算一次全局缓存规则。</param>
     internal RouteDefinition(RouteRecord source, HashSet<RouteRecord> ancestors,
         Func<RouteCacheContext, RouteCacheRule?>? cachePolicy = null) {
-        if (!ancestors.Add(source)) throw new ArgumentException($"路由 {source.Path} 的子树包含循环。");
+        if (!ancestors.Add(source)) throw new ArgumentException(RouterMessages.Format(RouterMessage.CyclicRoute, source.Path));
         ArgumentNullException.ThrowIfNull(source.Path);
         Path = source.Path;
         Name = source.Name;
@@ -35,9 +35,9 @@ internal sealed class RouteDefinition {
         Meta = new RouteMetadata(new(source.Meta));
         CacheRule = source.CacheRule ?? cachePolicy?.Invoke(new(Path, Name, Meta));
         if (CacheRule?.Quota is < 0 || CacheRule?.TimeToLive <= TimeSpan.Zero)
-            throw new ArgumentException($"路由 {Path} 的缓存配额须为非负数且有效期须为正数。");
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.InvalidCacheRule, Path));
         if (CacheRule?.Mode == CacheMode.Custom && source.CacheKey == null)
-            throw new ArgumentException($"路由 {Path} 的自定义缓存需要缓存键。");
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.MissingRouteCacheKey, Path));
         Policy = new RoutePolicy(source);
         Views = new RouteViews(source, ancestors);
         Children = source.Children.Select(child => new RouteDefinition(child, ancestors, cachePolicy)).ToList();
@@ -70,7 +70,7 @@ internal sealed class RouteViews {
             outlet.Redirect != null || outlet.RedirectTo != null || outlet.Name != null || outlet.Meta.Count > 0 ||
             outlet.Load != new LoadOptions() || outlet.BeforeEnterGuards.Count > 0 || outlet.Strict != null || outlet.Sensitive != null ||
             outlet.CacheRule != null || outlet.LoadMode != RouteLoadMode.Lazy || outlet.Transition != null || outlet.LeaveTransition != null || outlet.Alias.Length > 0)
-            throw new ArgumentException("命名出口需配置一个页面，路由级配置应写在外层。", nameof(outlet));
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.InvalidOutlet), nameof(outlet));
     }
 
     /// <param name="source">单层页面配置，手写和链式注册共用校验。</param>
@@ -95,16 +95,16 @@ internal sealed class RouteViews {
         foreach (var key in Components.Keys.Concat(ViewFactories.Keys).Concat(Outlets.Keys)) Register(key);
         HasViews = names.Count != 0;
         if (ViewModel != null && !names.Contains("default"))
-            throw new ArgumentException($"路由 {source.Path} 已注册视图模型，请使用 .Component<TView>() 指定页面。");
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.MissingComponent, source.Path));
         if (ControllerKey != null && ViewModel == null || ComponentKey != null && Component == null)
-            throw new ArgumentException($"路由 {source.Path} 的服务键缺少对应的模型或页面类型。");
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.MissingKeyedType, source.Path));
         if (Component != null && !typeof(Control).IsAssignableFrom(Component) ||
             Components.Values.Any(view => view == null || !typeof(Control).IsAssignableFrom(view.Type)))
-            throw new ArgumentException($"路由 {source.Path} 的页面类型必须继承 Control。");
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.InvalidView, source.Path));
 
         void Register(string name) {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
-            if (!names.Add(name)) throw new ArgumentException($"路由 {source.Path} 的出口“{name}”重复。");
+            if (!names.Add(name)) throw new ArgumentException(RouterMessages.Format(RouterMessage.DuplicateOutlet, source.Path, name));
         }
     }
 }
@@ -126,9 +126,9 @@ internal sealed class RoutePolicy {
     /// <param name="source">尚未发布的配置。</param>
     internal RoutePolicy(RouteRecord source) {
         if (source.CacheMode == CacheMode.Custom && source.CacheKey == null)
-            throw new ArgumentException("自定义缓存需要提供缓存键选择器。");
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.MissingCacheKey));
         if (source.Redirect != null && source.RedirectTo != null)
-            throw new ArgumentException($"路由 {source.Path} 只能设置一种重定向方式。");
+            throw new ArgumentException(RouterMessages.Format(RouterMessage.DuplicateRedirect, source.Path));
         Redirect = source.Redirect;
         RedirectTo = source.RedirectTo;
         Load = source.Load;

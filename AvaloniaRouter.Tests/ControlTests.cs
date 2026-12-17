@@ -21,7 +21,7 @@ public sealed partial class ControlTests
         HeadlessUnitTestSession.StartNew(typeof(ControlTests)));
 
     public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<Application>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+        AppBuilder.Configure<Application>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 
     private static Task Run(Func<Task> test) => Session.Value.Dispatch(async () =>
     {
@@ -241,6 +241,8 @@ public sealed partial class ControlTests
             Assert.Equal(["/detail/42", "/detail/42/activity", "/detail/42/activity/events/3"],
                 router.CurrentRoute.MatchedPaths);
             Assert.Equal("详情", router.CurrentRoute.Meta.Title);
+            Assert.Equal("Overview", router.Resolve(Routes.Activity(42)).Name);
+            Assert.Equal("Overview", router.Resolve("/detail/42/activity").Name);
             Assert.True((await router.PushAsync(Routes.Overview(42))).Succeeded);
             Assert.Equal("/detail/42/activity", router.CurrentRoute.Path);
             Assert.Same(detail, root.Content);
@@ -286,7 +288,7 @@ public sealed partial class ControlTests
             }
 
             Click("多级路由");
-            Assert.Equal("/workspace/projects/101/overview", router.CurrentRoute.Path);
+            Assert.Equal("/workspace/projects/101", router.CurrentRoute.Path);
             Assert.Equal(3, router.CurrentRoute.Matched.Count);
             var workspace = Assert.IsType<WorkspaceView>(router.GetView());
             var project = Assert.IsType<ProjectView>(router.GetView(1));
@@ -301,7 +303,7 @@ public sealed partial class ControlTests
             Assert.Equal(1, state.CompletedCount);
             Assert.Same(project, router.GetView(1));
             Click("移动端发布");
-            Assert.Equal("/workspace/projects/102/overview", router.CurrentRoute.Path);
+            Assert.Equal("/workspace/projects/102", router.CurrentRoute.Path);
             Assert.Same(workspace, router.GetView());
             var second = Assert.IsType<ProjectViewModel>(router.GetView(1)!.DataContext);
             Assert.Empty(second.Note);

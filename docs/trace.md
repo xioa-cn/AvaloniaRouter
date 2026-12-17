@@ -8,13 +8,13 @@
 
 ```text
 Resolve("/workspace") → Matched = [Workspace]
-Redirect              → /workspace/projects/101/overview
+Redirect              → /workspace/projects/101
 Resolve(最终地址)      → Matched = [Workspace, Project, ProjectOverview]
 MatchedPaths          → [/workspace, /workspace/projects/101,
-                         /workspace/projects/101/overview]
+                         /workspace/projects/101]
 ```
 
-Workspace 在示意中代表记录对象，Demo 没有给这一层指定 Name。可用 `Matched[0].Path` 查看它。`/workspace` 没有占用一个独立的历史槽位。以下用 W、P101、P102 指代三份实际控件对象。
+Workspace 是一级记录的名称。概览使用默认子页，后两层的实际路径相同。可用 `Matched[0].Path` 查看它。`/workspace` 没有占用一个独立的历史槽位。以下用 W、P101、P102 指代三份实际控件对象。
 
 | 操作 | 应观察到的对象 | 对应分支 |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ static async Task VerifyProjectAsync(IRouter router, Window window)
     window.UpdateLayout();
     Check(ReferenceEquals(project, router.GetView(2)?.DataContext), "未继承项目模型");
 
-    Check((await router.Push("/workspace/projects/102/overview")).Succeeded, "切换项目失败");
+    Check((await router.Push("/workspace/projects/102")).Succeeded, "切换项目失败");
     Check(ReferenceEquals(workspace, router.GetView()), "工作台没有复用");
     Check(!ReferenceEquals(first, router.GetView(1)), "项目实例未隔离");
     Check(router.Cache.Contains("/workspace/projects/101"), "未找到 101 离屏页");
@@ -130,6 +130,18 @@ await router.Push("/user/1001/activity/logins");
 | router.cache.events | 按 event 区分命中、未命中和淘汰的计数器 |
 
 默认指标没有完整地址和业务参数，便于限制标签数量。应用可使用 AfterEach 记录业务路由名，用 OnError 连接自己的日志提供者。
+
+## 窗口级耗时面板与日志
+
+在当前路由器覆盖的 AXAML 中加入 `<r:RouterTimingPanel />`。面板显示最近一次导航状态、耗时、累计命中数与查询总数。也可以通过 Format 自定义文字。以下示例在应用层接入 Microsoft.Extensions.Logging，核心包不依赖日志容器。
+
+```csharp
+using var observer = RouterDiagnostics.Observe(router, sample =>
+    logger.LogInformation("导航 {Status}，耗时 {ElapsedMs} ms，命中 {Hits}，未命中 {Misses}",
+        sample.Status, sample.Elapsed.TotalMilliseconds, sample.CacheHits, sample.CacheMisses));
+```
+
+Observe 按历史实例区分窗口。回调在导航清理结束时同步触发，耗时包括匹配、守卫、页面创建、提交、后置钩子与清理。耗时不包含随后 UI 线程完成的布局和转场。导出到磁盘或网络时建议只在回调中入队，后台消费。订阅本身不包含地址、参数或状态。
 
 <!-- repository-links -->
 

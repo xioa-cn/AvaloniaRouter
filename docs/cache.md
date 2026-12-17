@@ -31,16 +31,16 @@ public static string KeyFor(RouteDefinition route, RouteContext target, int dept
 
 ## 3. 一次预加载怎样运行
 
-1. `Router.CreateAsync` 先构造路由器，调用无目标的 PreloadAsync。若失败会释放该路由器。同步 Create 和 DI 只构造路由器。
+1. `Router.CreateAsync` 先构造路由器，调用无目标的 PreloadAsync。若失败会释放该路由器。同步 Create 和默认 DI 注册只构造路由器。窗口辅助方法可显式开启预热。
 2. `PreloadTargets` 枚举主模式，跳过未标记的记录。优先使用 PreloadPath；缺省时在空快照上 Build。动态必填参数必须有具体值。批量入口还会检查地址确实命中对应记录。
-3. 指定地址的重载先 Resolve 并跟随记录重定向。它不跑导航守卫，因此不能把构造函数当作登录后才能运行的业务入口。
-4. `_preloads` 用末记录引用和 FullPath 作为正在进行的任务键。已有任务时等待它。第一个请求的令牌与路由器的预加载生命周期相连，后续等待者取消自身等待不会主动取消创建者。
+3. 指定地址的重载先 Resolve 并跟随记录重定向。它与导航共用 RedirectTracker，允许同地址的不同记录依次跳转。重复命中同一记录和完整地址，或 32 轮仍未到达终点时，PreloadAsync 抛出 InvalidOperationException。它不跑导航守卫，因此不能把构造函数当作登录后才能运行的业务入口。
+4. `_preloads` 用末记录引用、FullPath 和 State 作为正在进行的任务键。已有任务时等待它。第一个请求的令牌与路由器的预加载生命周期相连，后续等待者取消自身等待不会主动取消创建者。
 5. `LoadChainAsync` 逐层跳过无视图记录、同深度同键活动页、普通缓存命中项和已有准备页。剩余层写入 PreloadedFor，调用 LoadAsync。全链准备好并确认匹配器没有被替换后才存入缓存。失败时逆序释放本次创建的页面。
-6. 普通导航在前置检查后调用 WaitForPreloadAsync。若仅预加载方取消，当前导航仍可继续按需创建。其他加载异常会传给等待方。
+6. 普通导航在前置检查后调用 WaitForPreloadAsync。预加载取消或抛出异常时，显式调用 PreloadAsync 的调用方仍收到失败。等待中的导航只放弃这次预加载结果，使用自己完整的 RetryLoad 次数重新创建。导航自身已取消时立即退出。
 
 ## 4. 为什么第一次领取要检查 State
 
-`Cache.Prepared` 同时检查记录引用、FullPath、最终末记录引用和 `ReferenceEquals(prepared.State, target.State)`。假设预加载工厂读取了目标 State 中的编辑会话，两个值相等但引用不同的对象可能意味着两个会话。这里采用引用比较，和导航查重中的 Equals 不相同。并发任务键不含 State，等待同地址任务完成后仍会重新判断是否可以使用其结果。
+`Cache.Prepared` 同时检查记录身份、FullPath、末记录和 `Equals(prepared.State, target.State)`。例如两次构造的 `new Selection(7)` 在 Selection 是 record 时可以共享。普通引用类型沿用其 Equals 实现，建议使用不可变值。直接 PushAsync("/path") 只领取无状态页面。若同一具体地址下已有不同状态的准备页，导航会先摘除并释放它，避免工厂读取的用户或草稿串用。不同查询串的准备页相互独立。
 
 准备页一旦被领取，就从链表移出，清空 PreloadedFor，加入 created。之后若页面进入守卫拒绝，将作为未提交的新页释放。普通离屏页则是先 Peek，提交时才 Take。若等待期间它已被外部移除，导航会取消。
 
@@ -81,7 +81,7 @@ await router.Cache.PruneExpiredAsync();
 
 创建 RouteDefinition 时计算一次全局规则，局部 Cache 指定的整条规则优先。没有指定 Mode 时沿用 KeepAlive 规则。Quota 为零时立即淘汰，超过本记录配额先移除该记录最旧的页面，否则检查全局容量。TimeToLive 从每次放入离屏链表时开始计时，预加载页也参与。使用 RouterOptions.TimeProvider 可在测试中模拟时钟。
 
-Count 和 Contains 排除已过期页面。导航及预加载查询缓存前触发清理，没有后台计时器。长期停在一页时可主动等待 PruneExpiredAsync。Changed 的 Hit 和 Miss 对应导航领取候选页的查询，原地复用不计数。淘汰原因包括 Capacity、Quota、Expired 和 Removed。Hits、Misses 是累计次数，计算命中率时先检查总数是否大于零。
+Count 和 Contains 排除已过期页面。有 TTL 页面时，缓存按最近的到期时间安排一个单次定时器。回调投递给 UI 线程，先把到期页移出链表，再异步释放控件、控制器和页面作用域。应用阻塞 UI 线程时会延后释放。Store 在计算配额与容量前再剔除过期项，因为工厂或守卫等待期间也可能过期。关闭路由器会停止定时器并等待已开始的回收。存在定时器时还会监听 Dispatcher.ShutdownStarted，关闭时停表、注销监听并开始清空离屏页面。已排队的旧回调不会作用在新缓存上。独立的 [ShutdownTests.cs](../eng/DispatcherShutdown.Tests/ShutdownTests.cs) 在路由器仍存活时触发真实的调度器关闭事件，验证离屏页只释放一次，活动页留到路由器释放时处理。应用仍应在 UI 线程停止之前等待路由器或窗口作用域的 DisposeAsync，保证异步释放有机会完成。仍可显式调用 `await router.Cache.PruneExpiredAsync()`。Changed 的 Hit 和 Miss 对应导航领取候选页的查询，原地复用不计数。淘汰原因包括 Capacity、Quota、Expired 和 Removed。Hits、Misses 是累计次数，计算命中率时先检查总数是否大于零。
 
 <!-- repository-links -->
 

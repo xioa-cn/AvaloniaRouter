@@ -95,7 +95,7 @@ public static class RouterHooks {
     public static RouteRef UseRoute(this IRouter router) => Routes.GetValue(router, static key => new RouteRef(key));
 
     private static Creation Current => Active.Value?.Creation ??
-        throw new InvalidOperationException("请在路由创建页面或视图模型时调用 UseRouter()/UseRoute() 并保存返回值，或从已挂载的控件获取路由。");
+        throw new InvalidOperationException(RouterMessages.Format(RouterMessage.MissingContext));
 
     internal static IDisposable Enter(RoutePage page, RouteFactoryContext context) =>
         new Scope(new Creation(page, context.Router, context.Route));

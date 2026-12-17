@@ -73,8 +73,8 @@ public static class DemoServices {
         RegisterWorkspace(routes);
         // 沿用窗口的 MainViewModel，设置页与侧栏共享 AllowAdmin。
         routes.Map("/settings").Component<SettingsView>().Title("设置").Children(children => {
-            children.Redirect("", "/settings/general");
-            children.Map("general").Component<GeneralView>().Title("常规设置").Preload();
+            // 二级首页沿用 /settings，旧链接 /settings/general 继续作为别名。
+            children.Map("/").Component<GeneralView>().Alias("general").Title("常规设置").Preload();
             children.Map("admin").Component<AdminView>().Title("权限管理").Lazy().Meta("RequiresAuth", true);
         });
         routes.Map("/:pathMatch(.*)*").Component<MissingView>().Title("找不到页面");
@@ -84,14 +84,13 @@ public static class DemoServices {
     /// <param name="routes">主窗口共用的路由表构建器。</param>
     private static void RegisterWorkspace(RouteBuilder routes) {
         // 一级入口默认打开第一个项目。只有地址恰好匹配本层时才会重定向。
-        routes.Map("/workspace").Component<WorkspaceView>().Redirect("/workspace/projects/101/overview")
+        routes.Map("/workspace").Component<WorkspaceView>().Redirect("/workspace/projects/101")
             .Name("Workspace").Title("多级路由").Children(workspace => {
                 // 二级页面按项目缓存。更换项目时，草稿和任务状态相互独立。
                 workspace.Map(@"projects/:projectId(\d+)").Controller<ProjectViewModel>().Component<ProjectView>()
-                    .Redirect("/workspace/projects/:projectId/overview")
                     .Name("Project").Title("项目详情").KeepAlive(CacheMode.ByPath).Children(project => {
                         // 三级页面沿用二级页面的 ProjectViewModel，切换时仅替换内层出口。
-                        project.Map("overview").Component<ProjectOverviewView>().Name("ProjectOverview").Title("项目概览");
+                        project.Map("/").Component<ProjectOverviewView>().Alias("overview").Name("ProjectOverview").Title("项目概览");
                         project.Map("tasks").Component<ProjectTasksView>().Name("ProjectTasks").Title("项目任务");
                     });
             });

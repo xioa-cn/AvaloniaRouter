@@ -16,7 +16,7 @@ var router = Router.Create(new RouterOptions
 
 `Strict` 控制路径末尾斜杠，`Sensitive` 控制大小写，可在单条路由上覆盖全局设置。查询编解码器的输入和输出均不含开头的问号，每个键对应一个字符串数组。
 
-自定义历史实现 `IRouterHistory`，提供 `Index`、`Count`、`At(delta)` 和 `Commit(route, replace, delta)`。查询不能移动游标，提交失败时历史实现应保证内容不变。路由器会回滚已经写入的模型属性。容器中可注册 `services.AddScoped<IRouterHistory, MyHistory>()` 替换默认内存历史。
+自定义历史实现 `IRouterHistory`，提供 `Index`、`Count`、`At(delta)` 和 `Commit(route, replace, delta)`。查询不能移动游标，提交失败时历史实现应保证内容不变。路由器会回滚已经写入的模型属性。请在注册路由器之前注册自定义历史。容器中可注册 `services.AddScoped<IRouterHistory, MyHistory>()` 替换默认内存历史。
 
 ## 将内存历史恢复到新窗口
 
