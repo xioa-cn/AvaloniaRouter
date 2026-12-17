@@ -63,6 +63,7 @@ $process.ExitCode
 | 31 至 34 | 独立摘要出口、Props、多值查询和链接 |
 | 35、36 | 内嵌文档逐章导航及搜索 |
 | 37、38 | 混合大小写地址、自定义值类型数组、按键路由器和页面子作用域 |
+| 39、40 | 匿名默认子页的具名祖先和历史快照往返 |
 
 遇到裁剪警告时，先沿调用路径检查类型标注、反射目标是否已知，以及自定义服务工厂和序列化上下文。不要仅通过关闭警告来判断原生程序可用。
 
@@ -71,12 +72,13 @@ $process.ExitCode
 ```powershell
 dotnet build AvaloniaRouter.slnx -c Release
 dotnet test AvaloniaRouter.Tests -c Release --no-build
+dotnet test eng/DispatcherShutdown.Tests -c Release --no-build
 dotnet run --project eng/ApiBaseline -c Release
 dotnet pack AvaloniaRouter.slnx -c Release --no-build -o artifacts/packages
 dotnet run --project AvaloniaRouter.Benchmarks -c Release
 ```
 
-Directory.Build.props 统一版本、作者、编译警告、依赖版本和目标框架。两份运行时库都生成 IntelliSense XML，所有目标启用 IsAotCompatible。生成器独立打包到 analyzers/dotnet/cs，消费项目通过 PackageReference 引用并将 PrivateAssets 设为 all。Avalonia 12.1.6 的 Avalonia 包提供 Base 和 Controls 程序集，核心库不引入桌面平台包或 Microsoft DI。
+Directory.Build.props 统一版本、作者、编译警告、依赖版本和目标框架。两份运行时库都生成 IntelliSense XML，所有目标启用 IsAotCompatible。`AvaloniaRouter` 把生成器放在 `analyzers/dotnet/cs`，编译时由 Roslyn 加载。`AvaloniaRouter.DependencyInjection` 通过包依赖引入核心库和生成器。两个包都包含 README、图标与 GitHub 仓库地址。Avalonia 12.1.6 的 Avalonia 包提供 Base 和 Controls 程序集，核心库不引入桌面平台包或 Microsoft DI。
 
 eng/ApiBaseline 通过 SDK 的 Roslyn 读取测试输出目录中的两个运行时程序集，将公开和受保护签名与各项目的 PublicAPI.Shipped.txt 对比。默认检查 net10.0。确定公共 API 变更符合预期后才运行 `dotnet run --project eng/ApiBaseline -c Release -- --update` 并审查文本差异。CI 执行只读比较。
 

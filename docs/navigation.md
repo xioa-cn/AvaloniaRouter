@@ -18,7 +18,7 @@ await router.Go(-2);     // 后退两步，回到 /home
 在 Demo 的「查询参数与历史」中可以直接比较追加和替换。简写与 `PushAsync`、`ReplaceAsync`、`BackAsync`、`ForwardAsync`、`GoAsync` 返回相同的 `Task<NavigationResult>`。越界时返回 `OutOfRange` 并保留游标。替换只覆盖当前项，更早的历史仍可回退。
 
 - 地址字段支持 `Name`、`Params`、`Path`、`Query`、`Hash` 和 `State`。也可使用小写，如 `new { name = "User", @params = new { id = 100 } }`。C# 关键字 `params` 需要加 `@`。路由名和参数键区分大小写。
-- **嵌套匿名参数**需要在写出该对象的项目中引用生成器，见下方项目引用。它为编译时可见的匿名参数属性生成注册代码，Native AOT 不需要动态编译。对于泛型方法中的未知类型或私有类型，使用字符串字典或 `await router.PushNamedAsync("User", new { id = 100 })`。普通路径、`RouteLocation` 和 `PushNamedAsync` 无需生成器。
+- **嵌套匿名参数**依赖写出该对象的项目中运行的生成器。使用 NuGet 包时自动启用，直接引用仓库源码时使用下方 ProjectReference。它为编译时可见的匿名参数属性生成注册代码，Native AOT 不需要动态编译。对于泛型方法中的未知类型或私有类型，使用字符串字典或 `await router.PushNamedAsync("User", new { id = 100 })`。普通路径、`RouteLocation` 和 `PushNamedAsync` 无需生成器。
 
 ```xml
 <ProjectReference Include="..\AvaloniaRouter.Generator\AvaloniaRouter.Generator.csproj"

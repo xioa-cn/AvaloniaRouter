@@ -15,8 +15,19 @@
     <IsAotCompatible>true</IsAotCompatible>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
+    <PackageProjectUrl>https://github.com/xioa-cn/AvaloniaRouter</PackageProjectUrl>
+    <RepositoryUrl>$(PackageProjectUrl)</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>Icon.png</PackageIcon>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
+
+  <!-- 两个 NuGet 包共用仓库说明和 Avalonia 12.1.6 官方包中的图标。 -->
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)eng/nuget/Icon.png" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
 
   <!-- .NET 8 的 DI 8.0.1 本身依赖 Abstractions 8.0.2，其他框架使用相同补丁版本。 -->
   <PropertyGroup>

@@ -1,6 +1,25 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+    <PropertyGroup>
+        <PackageId>AvaloniaRouter</PackageId>
+        <Description>面向 Avalonia 12 的路由库，支持嵌套导航、路由守卫、页面缓存和 Native AOT，内置 C# 源生成器。</Description>
+        <RouterGeneratorProject>../AvaloniaRouter.Generator/AvaloniaRouter.Generator.csproj</RouterGeneratorProject>
+    </PropertyGroup>
+
     <ItemGroup>
         <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+        <!-- 仅建立构建依赖，生成器不参与运行时引用，也不作为包依赖发布。 -->
+        <ProjectReference Include="$(RouterGeneratorProject)" ReferenceOutputAssembly="false" PrivateAssets="all" />
     </ItemGroup>
+
+    <!-- 读取生成器实际输出路径，兼容自定义输出目录。所有目标框架共用一份编译期组件。 -->
+    <Target Name="PackRouterGenerator" BeforeTargets="_GetPackageFiles">
+        <MSBuild Projects="$(RouterGeneratorProject)" Targets="GetTargetPath"
+                 Properties="Configuration=$(Configuration)" RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained;PublishAot">
+            <Output TaskParameter="TargetOutputs" ItemName="_RouterGeneratorAssembly" />
+        </MSBuild>
+        <ItemGroup>
+            <None Include="@(_RouterGeneratorAssembly)" Pack="true" PackagePath="analyzers/dotnet/cs/" />
+        </ItemGroup>
+    </Target>
 </Project>

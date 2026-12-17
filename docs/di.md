@@ -1,6 +1,6 @@
 # 依赖注入
 
-单独引用 `AvaloniaRouter.DependencyInjection` 和 `Microsoft.Extensions.DependencyInjection`。Demo 在 `DemoServices.cs` 中启用了严格模式。窗口、主 VM 和路由器共享一个作用域。每次加载未缓存的路由时，容器提供新的页面和控制器。
+安装 `AvaloniaRouter.DependencyInjection` 即可自动获得核心路由包和生成器。应用若要自行调用 BuildServiceProvider，请同时引用与目标框架匹配的 `Microsoft.Extensions.DependencyInjection`。Demo 在 `DemoServices.cs` 中启用了严格模式。窗口、主 VM 和路由器共享一个作用域。每次加载未缓存的路由时，容器提供新的页面和控制器。
 
 ```csharp
 using AvaloniaRouter;

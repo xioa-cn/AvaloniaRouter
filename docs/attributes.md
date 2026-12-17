@@ -1,6 +1,6 @@
 # 特性与源码生成
 
-将生成器项目作为分析器引用。
+NuGet 包 `AvaloniaRouter` 已包含生成器。仅安装 `AvaloniaRouter.DependencyInjection` 时，也会通过核心依赖获得它。直接引用仓库源码时，才需要额外将生成器项目作为分析器引用。
 
 ```xml
 <ProjectReference Include="../AvaloniaRouter.Generator/AvaloniaRouter.Generator.csproj"

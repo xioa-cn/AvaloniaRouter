@@ -4,15 +4,13 @@
 
 ## 1. 准备一个 Avalonia 12 桌面应用
 
-在本仓库根目录旁的现有桌面应用中使用时，按实际位置修改引用路径。下文假定在仓库根目录中有一个名为 `Reader` 的应用目录，它和 `AvaloniaRouter` 目录同级。用 Avalonia 12.1.6 的普通桌面模板，目标选 `net10.0`，保留模板的 Program、App 和主题。若模板把窗口放在 Views 下，请同步调整命名空间和 App 创建窗口的代码。
+用 Avalonia 12.1.6 的桌面模板创建名为 `Reader` 的应用，目标选 `net10.0`，保留模板的 Program、App 和主题。在应用目录执行以下命令。
 
-在 Reader.csproj 的 Project 节点里加入以下引用。所有示例文件使用 `Reader` 命名空间，使用编译绑定。
-
-```xml
-<ItemGroup>
-    <ProjectReference Include="../AvaloniaRouter/AvaloniaRouter.csproj" />
-</ItemGroup>
+```powershell
+dotnet add package AvaloniaRouter --version 1.0.0-preview
 ```
+
+核心包已包含生成器，无需单独安装。示例使用 `Reader` 命名空间和编译绑定。若窗口位于 Views 下，请同步调整命名空间和 App 创建窗口的代码。
 
 ## 2. 创建首页 HomeView
 

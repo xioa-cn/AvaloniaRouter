@@ -1,7 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+    <PropertyGroup>
+        <PackageId>AvaloniaRouter.DependencyInjection</PackageId>
+        <Description>AvaloniaRouter 的 Microsoft.Extensions.DependencyInjection 集成，支持按键解析、窗口路由器和独立页面作用域。</Description>
+    </PropertyGroup>
+
     <ItemGroup>
-        <ProjectReference Include="..\AvaloniaRouter\AvaloniaRouter.csproj" />
+        <!-- 保留核心包的 analyzers 传递依赖，仅安装容器包也能生成路由代码。 -->
+        <ProjectReference Include="..\AvaloniaRouter\AvaloniaRouter.csproj" PrivateAssets="contentfiles;build" />
         <!-- net11.0 的引用程序集已包含 DI 抽象。 -->
         <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(DiAbstractionsVersion)" Condition="'$(TargetFramework)' != 'net11.0'" />
     </ItemGroup>
